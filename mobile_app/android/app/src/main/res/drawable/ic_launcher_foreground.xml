@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Haltère orange et vert, symbole de GymFlow, dessiné dans la zone sûre. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Barre centrale -->
+    <path
+        android:fillColor="#FB923C"
+        android:pathData="M40,50h28v8h-28z" />
+
+    <!-- Plaques intérieures -->
+    <path
+        android:fillColor="#F97316"
+        android:pathData="M30,38h10v32h-10z" />
+    <path
+        android:fillColor="#F97316"
+        android:pathData="M68,38h10v32h-10z" />
+
+    <!-- Plaques extérieures -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M22,44h8v20h-8z" />
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M78,44h8v20h-8z" />
+</vector>

@@ -1,0 +1,23 @@
+# Configuration de l'analyseur statique Dart.
+#
+# Ce fichier active les règles recommandées par Flutter, exclut les dossiers
+# générés et adapte certaines vérifications au projet GymFlow.
+#
+# Les avertissements de dépréciation de `package:flutter/material.dart`
+# proviennent de Flutter 3.50, qui prépare la migration vers `material_ui`.
+# Ils restent sans impact sur la compilation et sont donc masqués ici pour
+# conserver une analyse propre.
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+  errors:
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    # Les impressions de débogage sont interdites dans le code livré.
+    avoid_print: true

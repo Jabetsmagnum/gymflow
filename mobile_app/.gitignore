@@ -1,0 +1,46 @@
+# Divers
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# Fichiers IntelliJ
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Le dossier .vscode peut être versionné si vous partagez la configuration.
+#.vscode/
+
+# Flutter, Dart et Pub
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Fichiers de symbolisation
+app.*.symbols
+
+# Fichiers d'obfuscation
+app.*.map.json
+
+# Artefacts Android Studio
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Aperçu des widgets
+.widget_preview/

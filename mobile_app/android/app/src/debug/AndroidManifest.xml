@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- La permission INTERNET est nécessaire au développement : l'outil
+         Flutter l'utilise pour communiquer avec l'application, poser des
+         points d'arrêt et activer le rechargement à chaud. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+</manifest>

@@ -1,0 +1,21 @@
+# Dépendances et secrets du backend
+backend/node_modules/
+backend/.env
+backend/*.log
+backend/coverage/
+
+# Artefacts de compilation Flutter
+mobile_app/build/
+mobile_app/.dart_tool/
+mobile_app/.flutter-plugins-dependencies
+mobile_app/android/.gradle/
+mobile_app/android/app/debug/
+mobile_app/android/app/profile/
+mobile_app/android/app/release/
+
+# Fichiers d'IDE et système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
