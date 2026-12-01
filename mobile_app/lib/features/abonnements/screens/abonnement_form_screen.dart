@@ -11,9 +11,11 @@ import '../../../core/widgets/app_carte.dart';
 import '../../../core/widgets/boutons.dart';
 import '../../../core/widgets/champs.dart';
 import '../../../core/widgets/etats.dart';
+import '../../auth/providers/auth_provider.dart';
 import '../../membres/models/membre.dart';
 import '../../plans/models/plan_abonnement.dart';
 import '../../plans/providers/plans_provider.dart';
+import '../../plans/screens/plan_form_screen.dart';
 import '../models/abonnement.dart';
 
 /// Souscription d'un nouvel abonnement ou renouvellement d'un abonnement existant.
@@ -54,9 +56,9 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
 
   Future<void> _preparer() async {
     final provider = context.read<PlansProvider>();
-    if (provider.plans.isEmpty) {
-      await provider.charger();
-    }
+    // On rafraîchit systématiquement le catalogue : une formule créée depuis
+    // un autre écran doit être visible immédiatement pour la souscription.
+    await provider.charger(silencieux: provider.plans.isNotEmpty);
     if (!mounted) return;
 
     final plans = provider.plans;
@@ -96,6 +98,14 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
   void dispose() {
     _montant.dispose();
     super.dispose();
+  }
+
+  Future<void> _creerFormule() async {
+    final cree = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const PlanFormScreen()),
+    );
+    if (!mounted || cree != true) return;
+    await _preparer();
   }
 
   void _selectionnerPlan(PlanAbonnement plan) {
@@ -174,6 +184,7 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
   @override
   Widget build(BuildContext context) {
     final plansProvider = context.watch<PlansProvider>();
+    final auth = context.watch<AuthProvider>();
     final plan = _plan;
     final dateFin = plan == null
         ? null
@@ -250,9 +261,23 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
                   child: Chargement(message: 'Chargement des formules…'),
                 )
               else if (plansProvider.plans.isEmpty)
-                BandeauErreur(
-                  message: plansProvider.erreur ?? 'Aucune formule disponible. Créez une formule avant de souscrire.',
-                  onReessayer: () => plansProvider.charger(),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    BandeauErreur(
+                      message: plansProvider.erreur ??
+                          'Aucune formule disponible. Créez une formule avant de souscrire.',
+                      onReessayer: _preparer,
+                    ),
+                    if (auth.estAdmin) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _creerFormule,
+                        icon: const Icon(Icons.add_card_outlined),
+                        label: const Text('Créer une formule'),
+                      ),
+                    ],
+                  ],
                 )
               else
                 ...plansProvider.plans.map(

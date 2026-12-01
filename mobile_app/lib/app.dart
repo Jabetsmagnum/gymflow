@@ -4,20 +4,21 @@ import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/auth/providers/auth_provider.dart';
+import 'features/auth/screens/initialisation_screen.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/membre_espace/screens/membre_shell.dart';
 import 'features/shell/screens/main_shell.dart';
 import 'features/splash/screens/splash_screen.dart';
 
-class GymFlowApp extends StatelessWidget {
-  const GymFlowApp({super.key});
+class GogymApp extends StatelessWidget {
+  const GogymApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
 
     return MaterialApp(
-      title: 'GymFlow',
+      title: 'GOGYM',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.sombre,
       darkTheme: AppTheme.sombre,
@@ -31,7 +32,9 @@ class GymFlowApp extends StatelessWidget {
       ],
       home: switch (auth.etat) {
         EtatAuth.initialisation => const SplashScreen(),
-        EtatAuth.deconnecte => const LoginScreen(),
+        EtatAuth.deconnecte => auth.configurationRequise
+            ? const InitialisationScreen()
+            : const LoginScreen(),
         EtatAuth.connecte =>
           auth.utilisateur?.estStaff == true ? const MainShell() : const MembreShell(),
       },

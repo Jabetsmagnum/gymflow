@@ -48,7 +48,7 @@ pw.Widget _enTete(String titre, String sousTitre, String generePar) {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Text(
-                'GYMFLOW',
+                'GOGYM',
                 style: pw.TextStyle(
                   fontSize: 14,
                   fontWeight: pw.FontWeight.bold,
@@ -418,7 +418,7 @@ pw.Widget _piedDePage(pw.Context contexte) {
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
         pw.Text(
-          textePdf('GymFlow • Document confidentiel réservé à la direction'),
+          textePdf('GOGYM • Document confidentiel réservé à la direction'),
           style: const pw.TextStyle(
             fontSize: 7,
             color: PdfColor.fromInt(0x94A3B8),
@@ -485,7 +485,7 @@ Future<void> partagerTableauDeBord({
   await Printing.sharePdf(
     bytes: octets,
     filename:
-        'gymflow_tableau_de_bord_${DateTime.now().millisecondsSinceEpoch}.pdf',
+        'gogym_tableau_de_bord_${DateTime.now().millisecondsSinceEpoch}.pdf',
   );
 }
 
@@ -509,7 +509,7 @@ Future<void> partagerRapportGlobal({
       footer: _piedDePage,
       build: (contexte) => [
         pw.Text(
-          'Rapport global GymFlow',
+          'Rapport global GOGYM',
           style: pw.TextStyle(
             fontSize: 22,
             fontWeight: pw.FontWeight.bold,
@@ -541,6 +541,6 @@ Future<void> partagerRapportGlobal({
   await Printing.sharePdf(
     bytes: octets,
     filename:
-        'gymflow_rapport_global_${DateTime.now().millisecondsSinceEpoch}.pdf',
+        'gogym_rapport_global_${DateTime.now().millisecondsSinceEpoch}.pdf',
   );
 }

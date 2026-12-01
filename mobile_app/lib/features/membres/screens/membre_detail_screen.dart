@@ -16,6 +16,7 @@ import '../../abonnements/services/pdf_recu.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../models/membre.dart';
 import '../providers/membres_provider.dart';
+import '../services/pdf_carte_membre.dart';
 import '../widgets/carte_qr.dart';
 import 'membre_form_screen.dart';
 
@@ -187,6 +188,14 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
     }
   }
 
+  Future<void> _partagerCarte(Membre membre) async {
+    try {
+      await partagerCarteMembrePdf(membre: membre);
+    } catch (_) {
+      _message('Impossible de générer la carte PDF.', erreur: true);
+    }
+  }
+
   Future<void> _partagerRecu(Membre membre, Abonnement abonnement) async {
     try {
       await partagerRecuAbonnement(
@@ -224,6 +233,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                     _modifier(membre);
                   case 'qr':
                     afficherCarteQr(context, membre: membre);
+                  case 'carte':
+                    _partagerCarte(membre);
                   case 'statut':
                     _changerStatut(membre);
                   case 'supprimer':
@@ -240,6 +251,11 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                   valeur: 'qr',
                   icone: Icons.qr_code_2_rounded,
                   libelle: 'Afficher la carte QR',
+                ),
+                _elementMenu(
+                  valeur: 'carte',
+                  icone: Icons.picture_as_pdf_outlined,
+                  libelle: 'Exporter la carte PDF',
                 ),
                 _elementMenu(
                   valeur: 'statut',

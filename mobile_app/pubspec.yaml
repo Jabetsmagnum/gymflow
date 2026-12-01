@@ -1,5 +1,5 @@
 name: gymflow_mobile
-description: "GymFlow - application mobile de gestion de salle de sport et d'abonnements."
+description: "GOGYM - application mobile de gestion de salle de sport et d'abonnements."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -24,6 +24,7 @@ dependencies:
   google_fonts: ^6.2.1
   intl: ^0.20.2
   barcode: ^2.2.8
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

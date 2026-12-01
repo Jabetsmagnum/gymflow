@@ -18,6 +18,7 @@ class AuthProvider extends ChangeNotifier {
   Utilisateur? _utilisateur;
   Membre? _membre;
   bool _enCours = false;
+  bool _configurationRequise = false;
   String? _erreur;
   String? _messageSession;
 
@@ -25,6 +26,7 @@ class AuthProvider extends ChangeNotifier {
   Utilisateur? get utilisateur => _utilisateur;
   Membre? get membre => _membre;
   bool get enCours => _enCours;
+  bool get configurationRequise => _configurationRequise;
   String? get erreur => _erreur;
   String? get messageSession => _messageSession;
   bool get estAdmin => _utilisateur?.estAdmin ?? false;
@@ -34,6 +36,7 @@ class AuthProvider extends ChangeNotifier {
     final token = await _stockage.lireToken();
 
     if (token == null || token.isEmpty) {
+      await _verifierConfiguration();
       _etat = EtatAuth.deconnecte;
       notifyListeners();
       return;
@@ -48,12 +51,14 @@ class AuthProvider extends ChangeNotifier {
       final membreJson = lireMap(donnees['membre']);
       _membre = membreJson == null ? null : Membre.fromJson(membreJson);
       _etat = EtatAuth.connecte;
+      _configurationRequise = false;
       _erreur = null;
     } on ApiException catch (exception) {
       // Jeton expiré ou serveur indisponible : on repart proprement sur l'écran
       // de connexion. Le message explique le cas d'un serveur endormi (Render).
       await _stockage.supprimerToken();
       _etat = EtatAuth.deconnecte;
+      _configurationRequise = false;
       _utilisateur = null;
       _membre = null;
       _erreur = exception.statut == 401
@@ -62,9 +67,25 @@ class AuthProvider extends ChangeNotifier {
     } catch (_) {
       await _stockage.supprimerToken();
       _etat = EtatAuth.deconnecte;
+      _configurationRequise = false;
     }
 
     notifyListeners();
+  }
+
+  /// Interroge l'API pour savoir si le premier compte ADMIN doit être créé.
+  Future<void> _verifierConfiguration() async {
+    try {
+      final reponse = await _api.get('/auth/initialisation');
+      final donnees = lireMap(reponse['donnees']) ?? const <String, dynamic>{};
+      _configurationRequise = donnees['requise'] == true;
+      if (!_configurationRequise) _erreur = null;
+    } on ApiException catch (exception) {
+      _configurationRequise = false;
+      _erreur = exception.message;
+    } catch (_) {
+      _configurationRequise = false;
+    }
   }
 
   Future<bool> connexion({required String email, required String motDePasse}) async {
@@ -79,20 +100,8 @@ class AuthProvider extends ChangeNotifier {
         corps: {'email': email.trim(), 'motDePasse': motDePasse},
       );
       final donnees = lireMap(reponse['donnees']) ?? const <String, dynamic>{};
-      final token = lireString(donnees['token']);
-
-      if (token == null) {
-        throw const ApiException('Le serveur n’a pas renvoyé de jeton de connexion.');
-      }
-
-      await _stockage.enregistrerToken(token);
-      _utilisateur = Utilisateur.fromJson(
-        lireMap(donnees['utilisateur']) ?? const <String, dynamic>{},
-      );
-      final membreJson = lireMap(donnees['membre']);
-      _membre = membreJson == null ? null : Membre.fromJson(membreJson);
-      _etat = EtatAuth.connecte;
-      _erreur = null;
+      await _appliquerSession(donnees);
+      _configurationRequise = false;
       return true;
     } on ApiException catch (exception) {
       _erreur = exception.message;
@@ -106,7 +115,8 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> inscription({
+  /// Crée le premier administrateur puis ouvre directement sa session.
+  Future<bool> creerAdministrateur({
     required String nomComplet,
     required String email,
     required String motDePasse,
@@ -118,7 +128,7 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       final reponse = await _api.post(
-        '/auth/register',
+        '/auth/initialisation',
         corps: {
           'nomComplet': nomComplet.trim(),
           'email': email.trim(),
@@ -126,31 +136,35 @@ class AuthProvider extends ChangeNotifier {
         },
       );
       final donnees = lireMap(reponse['donnees']) ?? const <String, dynamic>{};
-      final token = lireString(donnees['token']);
-      if (token == null) {
-        throw const ApiException('Le serveur n’a pas renvoyé de jeton de connexion.');
-      }
-
-      await _stockage.enregistrerToken(token);
-      _utilisateur = Utilisateur.fromJson(
-        lireMap(donnees['utilisateur']) ?? const <String, dynamic>{},
-      );
-      final membreJson = lireMap(donnees['membre']);
-      _membre = membreJson == null ? null : Membre.fromJson(membreJson);
-      _etat = EtatAuth.connecte;
-      _messageSession =
-          'Compte créé. Présentez-vous à l’accueil avec votre email pour associer votre fiche membre.';
+      await _appliquerSession(donnees);
+      _configurationRequise = false;
       return true;
     } on ApiException catch (exception) {
       _erreur = exception.message;
       return false;
     } catch (_) {
-      _erreur = 'Inscription impossible. Vérifiez votre connexion internet.';
+      _erreur = 'Création du compte impossible. Vérifiez votre connexion internet.';
       return false;
     } finally {
       _enCours = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _appliquerSession(Map<String, dynamic> donnees) async {
+    final token = lireString(donnees['token']);
+    if (token == null) {
+      throw const ApiException('Le serveur n’a pas renvoyé de jeton de connexion.');
+    }
+
+    await _stockage.enregistrerToken(token);
+    _utilisateur = Utilisateur.fromJson(
+      lireMap(donnees['utilisateur']) ?? const <String, dynamic>{},
+    );
+    final membreJson = lireMap(donnees['membre']);
+    _membre = membreJson == null ? null : Membre.fromJson(membreJson);
+    _etat = EtatAuth.connecte;
+    _erreur = null;
   }
 
   Future<void> deconnexion() async {
@@ -159,6 +173,7 @@ class AuthProvider extends ChangeNotifier {
     _membre = null;
     _erreur = null;
     _messageSession = null;
+    _configurationRequise = false;
     _etat = EtatAuth.deconnecte;
     notifyListeners();
   }
@@ -169,6 +184,7 @@ class AuthProvider extends ChangeNotifier {
     await _stockage.supprimerToken();
     _utilisateur = null;
     _membre = null;
+    _configurationRequise = false;
     _etat = EtatAuth.deconnecte;
     _messageSession = null;
     _erreur = 'Votre session a expiré. Veuillez vous reconnecter.';

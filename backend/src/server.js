@@ -1,4 +1,4 @@
-// Démarrage du serveur HTTP GymFlow
+// Démarrage du serveur HTTP GOGYM
 const app = require('./app');
 const config = require('./config/env');
 const { pool, verifierConnexion } = require('./config/db');
@@ -11,9 +11,9 @@ async function demarrer() {
     console.log('[POSTGRES] Connexion à la base de données établie.');
 
     serveur = app.listen(config.port, '0.0.0.0', () => {
-      console.log(`[GYMFLOW] API démarrée sur le port ${config.port} (${config.nodeEnv}).`);
-      console.log(`[GYMFLOW] Santé : http://localhost:${config.port}/sante`);
-      console.log(`[GYMFLOW] API   : http://localhost:${config.port}/api/v1`);
+      console.log(`[GOGYM] API démarrée sur le port ${config.port} (${config.nodeEnv}).`);
+      console.log(`[GOGYM] Santé : http://localhost:${config.port}/sante`);
+      console.log(`[GOGYM] API   : http://localhost:${config.port}/api/v1`);
     });
   } catch (erreur) {
     console.error('[POSTGRES] Impossible de démarrer :', erreur.message);
@@ -22,7 +22,7 @@ async function demarrer() {
 }
 
 async function arreter(signal) {
-  console.log(`[GYMFLOW] Signal ${signal} reçu, arrêt propre du serveur...`);
+  console.log(`[GOGYM] Signal ${signal} reçu, arrêt propre du serveur...`);
   if (serveur) {
     serveur.close(async () => {
       await pool.end();

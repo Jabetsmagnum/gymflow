@@ -189,7 +189,7 @@ class PlusScreen extends StatelessWidget {
                 children: [
                   _ElementMenu(
                     icone: Icons.info_outline_rounded,
-                    titre: 'À propos de GymFlow',
+                    titre: 'À propos de GOGYM',
                     sousTitre: 'Version 1.0.0 • Gestion de salle de sport',
                     onTap: () => _aPropos(context),
                   ),
@@ -210,7 +210,7 @@ class PlusScreen extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'GymFlow • ${DateTime.now().year}',
+              'GOGYM • ${DateTime.now().year}',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelSmall
                   ?.copyWith(color: AppColors.texteDesactive),
@@ -224,7 +224,7 @@ class PlusScreen extends StatelessWidget {
   void _aPropos(BuildContext context) {
     showAboutDialog(
       context: context,
-      applicationName: 'GymFlow',
+      applicationName: 'GOGYM',
       applicationVersion: '1.0.0',
       applicationIcon: Container(
         width: 54,

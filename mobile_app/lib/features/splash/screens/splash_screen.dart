@@ -51,7 +51,7 @@ class SplashScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 26),
                     Text(
-                      'GYMFLOW',
+                      'GOGYM',
                       style: Theme.of(context).textTheme.displaySmall?.copyWith(
                         letterSpacing: 4,
                         fontWeight: FontWeight.w800,

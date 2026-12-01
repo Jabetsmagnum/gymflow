@@ -51,7 +51,7 @@ class ApiClient {
           final statut = erreur.response?.statusCode;
           final chemin = erreur.requestOptions.path;
           final estAuthentification =
-              chemin.contains('/auth/login') || chemin.contains('/auth/register');
+              chemin.contains('/auth/login') || chemin.contains('/auth/initialisation');
 
           if (statut == 401 && !estAuthentification) {
             onUnauthorized?.call();

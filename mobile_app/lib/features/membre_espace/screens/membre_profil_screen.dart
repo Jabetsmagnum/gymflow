@@ -159,7 +159,7 @@ class MembreProfilScreen extends StatelessWidget {
                   const _LigneInfo(
                     icone: Icons.info_outline_rounded,
                     libelle: 'Version',
-                    valeur: 'GymFlow 1.0.0',
+                    valeur: 'GOGYM 1.0.0',
                   ),
                   const Divider(height: 1),
                   _LigneInfo(
@@ -184,7 +184,7 @@ class MembreProfilScreen extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'GymFlow • ${DateTime.now().year}',
+              'GOGYM • ${DateTime.now().year}',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: AppColors.texteDesactive,

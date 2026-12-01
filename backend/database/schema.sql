@@ -1,5 +1,5 @@
 -- =====================================================================
--- GYMFLOW - Schéma de base de données PostgreSQL
+-- GOGYM - Schéma de base de données PostgreSQL
 -- Projet d'examen : gestion d'une salle de sport et des abonnements
 -- Exécution : psql -U postgres -d gymflow -f database/schema.sql
 -- =====================================================================

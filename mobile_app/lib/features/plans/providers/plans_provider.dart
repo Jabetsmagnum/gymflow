@@ -11,6 +11,7 @@ class PlansProvider extends ChangeNotifier {
 
   List<PlanAbonnement> _plans = const [];
   bool _chargement = false;
+  Future<void>? _chargementEnCours;
   String? _erreur;
 
   List<PlanAbonnement> get plans => _plans;
@@ -18,12 +19,22 @@ class PlansProvider extends ChangeNotifier {
   String? get erreur => _erreur;
   bool get vide => !_chargement && _plans.isEmpty;
 
-  Future<void> charger({bool silencieux = false}) async {
-    if (_chargement) return;
+  Future<void> charger({bool silencieux = false}) {
+    // Si un chargement est déjà en cours, on renvoie sa promesse au lieu
+    // d'ignorer l'appel : l'écran qui attend les formules reste ainsi synchronisé.
+    final enCours = _chargementEnCours;
+    if (enCours != null) return enCours;
+
     _chargement = true;
     if (!silencieux) _erreur = null;
-    notifyListeners();
 
+    final future = _effectuerChargement();
+    _chargementEnCours = future;
+    notifyListeners();
+    return future;
+  }
+
+  Future<void> _effectuerChargement() async {
     try {
       final reponse = await _api.get('/plans');
       _plans = lireListeMap(reponse['donnees']).map(PlanAbonnement.fromJson).toList();
@@ -34,6 +45,7 @@ class PlansProvider extends ChangeNotifier {
       _erreur = 'Impossible de charger les formules d’abonnement.';
     } finally {
       _chargement = false;
+      _chargementEnCours = null;
       notifyListeners();
     }
   }

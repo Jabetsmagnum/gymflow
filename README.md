@@ -1,4 +1,4 @@
-# GymFlow
+# GOGYM
 
 Application complète de gestion de salle de sport et d'abonnements, réalisée dans le cadre d'un examen universitaire.
 
@@ -15,7 +15,7 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 3. [Prérequis](#prérequis)
 4. [Installation de la base de données](#installation-de-la-base-de-données)
 5. [Lancement de l'API](#lancement-de-lapi)
-6. [Compte administrateur initial](#compte-administrateur-initial)
+6. [Création du compte administrateur](#création-du-compte-administrateur)
 7. [Documentation de l'API](#documentation-de-lapi)
 8. [Tests automatisés](#tests-automatisés)
 9. [Application mobile Flutter](#application-mobile-flutter)
@@ -29,12 +29,14 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 
 ### Gestion du personnel (ADMIN / RECEPTIONNISTE)
 
+- Application réservée au personnel : le premier ADMIN est créé au lancement, sans inscription publique
 - Tableau de bord avec KPI : membres, revenus du mois, abonnements actifs, entrées du jour
 - Graphiques : évolution des revenus sur 6 mois, répartition des statuts
 - Export PDF du tableau de bord et du rapport global
 - Liste des membres : recherche, filtres (`ACTIF`, `EXPIRE`, `SUSPENDU`, `BIENTOT_EXPIRE`), pagination
-- Création et modification d'une fiche membre, photo, suspension/réactivation
-- Fiche membre détaillée : abonnements, historique des passages, QR code, reçu PDF
+- Création et modification d'une fiche membre, photo choisie dans la galerie, suspension/réactivation
+- Fiche membre détaillée : abonnements, historique des passages, QR code, carte PDF, reçu PDF
+- Génération automatique de la carte PDF (recto/verso) à la création d'un membre
 - Formules d'abonnement : CRUD complet (création/modification/suppression réservées à l'ADMIN)
 - Souscription et renouvellement d'abonnement avec calcul automatique des dates
 - Contrôle d'accès par scan QR ou saisie manuelle du matricule, résultat plein écran
@@ -46,7 +48,7 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 ### Espace personnel (MEMBRE)
 
 - Tableau de bord personnel : statut, jours restants, jauge de progression
-- Carte de membre numérique avec QR code
+- Carte de membre numérique avec QR code, exportable en PDF
 - Historique personnel des passages
 - Profil et déconnexion
 
@@ -68,11 +70,11 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 gymflow/
 ├── backend/
 │   ├── api-test/
-│   │   ├── test-api.js          # Suite de tests automatisés (79 vérifications)
+│   │   ├── test-api.js          # Suite de tests automatisés (83 vérifications)
 │   │   └── requests.http        # Collection REST Client
 │   ├── database/
 │   │   ├── schema.sql           # Tables, index, contraintes, triggers
-│   │   ├── seed.sql             # Compte administrateur initial uniquement
+│   │   ├── seed.sql             # Réinitialisation, aucun compte créé
 │   │   └── appliquer-sql.js     # Application d'un script SQL (local ou Render)
 │   ├── src/
 │   │   ├── config/              # Environnement et pool PostgreSQL
@@ -124,7 +126,7 @@ Ou depuis `psql` :
 CREATE DATABASE gymflow;
 ```
 
-### 2. Appliquer le schéma et créer le compte administrateur initial
+### 2. Appliquer le schéma et réinitialiser les données
 
 ```bash
 cd backend
@@ -133,9 +135,9 @@ psql -U postgres -d gymflow -f database/seed.sql
 ```
 
 Le script `schema.sql` est réexécutable : il supprime les tables existantes avant de les recréer.
-Le script `seed.sql` réinitialise les données métier et crée uniquement le compte administrateur initial. Aucune formule, aucun membre, aucun abonnement et aucun passage ne sont chargés : les données réelles sont saisies depuis l'application.
+Le script `seed.sql` réinitialise toutes les données et ne crée aucun compte. Aucune formule, aucun membre, aucun abonnement et aucun passage ne sont chargés : les données réelles sont saisies depuis l'application.
 
-> Le mot de passe initial est `Passer@123`. Après la première connexion, créez votre propre compte administrateur via **Plus > Comptes utilisateurs**, puis désactivez le compte initial.
+> Au premier lancement, l'application détecte l'absence d'administrateur et affiche l'écran de configuration. Le compte ADMIN est créé directement dans l'application avec le nom complet, l'email et le mot de passe de votre choix. Une fois ce compte créé, l'initialisation est définitivement verrouillée.
 
 ---
 
@@ -182,7 +184,7 @@ Réponse attendue :
 {
   "succes": true,
   "statut": "ok",
-  "application": "GymFlow API",
+  "application": "GOGYM API",
   "version": "1.0.0",
   "baseDeDonnees": "connectée",
   "horodatage": "..."
@@ -191,23 +193,15 @@ Réponse attendue :
 
 ---
 
-## Compte administrateur initial
+## Création du compte administrateur
 
-Le seed crée un seul compte, destiné à la première connexion :
+Le seed ne crée aucun compte. Au premier lancement, l'application appelle `GET /auth/initialisation` :
 
-| Rôle | Email | Mot de passe |
-|---|---|---|
-| ADMIN | `admin@gymflow.cm` | `Passer@123` |
+- si aucun compte administrateur n'existe, l'écran de configuration s'affiche ;
+- l'utilisateur saisit son nom complet, son email et un mot de passe d'au moins 8 caractères ;
+- `POST /auth/initialisation` crée le compte `ADMIN` et ouvre immédiatement la session.
 
-Ce compte est un point d'entrée technique, pas un compte de démonstration. Après la première connexion :
-
-1. ouvrez **Plus > Comptes utilisateurs** ;
-2. créez votre compte administrateur personnel ;
-3. déconnectez-vous, reconnectez-vous avec le nouveau compte ;
-4. désactivez le compte `admin@gymflow.cm`.
-
-L'inscription publique (`POST /auth/register`) crée uniquement des comptes `MEMBRE`.
-Les comptes du personnel sont créés par un administrateur via `/api/v1/utilisateurs`.
+Une fois qu'un administrateur existe, l'endpoint refuse toute nouvelle création (`409`). Les autres comptes du personnel et les comptes `MEMBRE` sont créés par l'administrateur via **Plus > Comptes utilisateurs** (`/api/v1/utilisateurs`). L'ancienne inscription publique `POST /auth/register` a été supprimée.
 
 ---
 
@@ -248,7 +242,8 @@ Erreur :
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| POST | `/auth/register` | Public | Inscription d'un compte membre |
+| GET | `/auth/initialisation` | Public | Indique si le premier ADMIN doit être créé |
+| POST | `/auth/initialisation` | Public | Crée le premier ADMIN (une seule fois) |
 | POST | `/auth/login` | Public | Connexion, renvoie un jeton JWT |
 | GET | `/auth/me` | Authentifié | Profil du compte connecté |
 
@@ -359,7 +354,7 @@ Codes HTTP utilisés : `200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`, `
 
 ## Tests automatisés
 
-La suite couvre l'ensemble des routes, les rôles, les validations, les calculs de dates, le contrôle d'accès et les contraintes d'intégrité. Le serveur doit être démarré et la base initialisée avec `schema.sql` puis `seed.sql` (compte administrateur). La suite crée elle-même ses comptes `RECEPTIONNISTE` et `MEMBRE`, ses formules, ses membres et ses abonnements, puis les nettoie : elle ne dépend d'aucune donnée métier préchargée.
+La suite couvre l'ensemble des routes, les rôles, les validations, les calculs de dates, le contrôle d'accès et les contraintes d'intégrité. Le serveur doit être démarré et la base initialisée avec `schema.sql` puis `seed.sql` (sans aucun compte). La suite crée elle-même le premier `ADMIN` via `/auth/initialisation`, puis ses comptes `RECEPTIONNISTE` et `MEMBRE`, ses formules, ses membres et ses abonnements, avant de les nettoyer : elle ne dépend d'aucune donnée métier préchargée.
 
 ```bash
 cd backend
@@ -379,7 +374,7 @@ $env:API_URL = "https://mon-api.onrender.com/api/v1"
 npm.cmd run test:api
 ```
 
-Résultat attendu : **79 vérifications réussies (100 %)**.
+Résultat attendu : **83 vérifications réussies (100 %)**.
 
 La collection `backend/api-test/requests.http` permet de tester manuellement les mêmes scénarios avec l'extension REST Client de VS Code.
 
@@ -428,7 +423,7 @@ mobile_app/build/app/outputs/flutter-apk/app-release.apk
 
 > L'APK de distribution est signé avec la clé de debug Android afin de pouvoir être installé directement. Pour une publication sur le Play Store, configurez un keystore de release dans `android/app/build.gradle.kts`.
 >
-> L'APK déjà compilé dans `build/` cible l'émulateur (`10.0.2.2`). Pour un appareil physique ou une API Render, relancez la commande avec votre propre `API_BASE_URL`.
+> L'APK déjà compilé dans `build/` cible l'API Render `https://gymflow-api-vitg.onrender.com/api/v1`. Pour l'émulateur local, relancez la commande avec `http://10.0.2.2:5000/api/v1`.
 
 Avec l'URL locale de l'émulateur :
 
@@ -450,7 +445,7 @@ flutter test
 - Trafic HTTP en clair autorisé pour le développement local
 - Thème Material 3 sombre, orange `#F97316`, vert `#22C55E`, fond `#0B0F14`
 - Polices Outfit / Work Sans via `google_fonts`
-- Icône de lancement et écran de démarrage aux couleurs de GymFlow
+- Icône de lancement et écran de démarrage aux couleurs de GOGYM
 
 ---
 
@@ -571,4 +566,4 @@ psql -U postgres -d gymflow -f database/seed.sql
 
 ## Auteur
 
-Projet d'examen — **GymFlow**, gestion de salle de sport et d'abonnements.
+Projet d'examen — **GOGYM**, gestion de salle de sport et d'abonnements.

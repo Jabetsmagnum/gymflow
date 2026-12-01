@@ -1,6 +1,6 @@
-// Couche métier : authentification et comptes
+// Couche métier : authentification, initialisation et comptes
 const bcrypt = require('bcryptjs');
-const { query } = require('../config/db');
+const { query, transaction } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const { signerToken } = require('../utils/jwt');
 const { mapperUtilisateur } = require('../utils/mappers');
@@ -38,45 +38,62 @@ async function connecter({ email, motDePasse }) {
   };
 }
 
-async function inscrire({ nomComplet, email, motDePasse }) {
-  const existant = await query('SELECT 1 FROM users WHERE LOWER(email) = LOWER($1)', [email]);
-  if (existant.rowCount > 0) {
-    throw ApiError.conflict('Un compte existe déjà avec cette adresse email.');
-  }
+/**
+ * Indique si l'application doit encore créer son premier administrateur.
+ * L'opération est publique, mais ne révèle aucune donnée sensible.
+ */
+async function etatInitialisation() {
+  // On compte tous les comptes ADMIN, même désactivés : l'initialisation ne
+  // doit jamais pouvoir être rejouée pour prendre le contrôle de la salle.
+  const resultat = await query(
+    "SELECT COUNT(*)::int AS total FROM users WHERE role = 'ADMIN'",
+  );
 
+  return { requise: Number(resultat.rows[0].total) === 0 };
+}
+
+/**
+ * Crée le premier compte ADMIN. Une fois qu'un administrateur existe,
+ * l'opération est définitivement refusée.
+ */
+async function initialiser({ nomComplet, email, motDePasse }) {
   const hash = await bcrypt.hash(motDePasse, ROUNDS_BCRYPT);
-  const insertion = await query(
-    `INSERT INTO users (nom_complet, email, mot_de_passe_hash, role, actif)
-     VALUES ($1, LOWER($2), $3, 'MEMBRE', TRUE)
-     RETURNING *`,
-    [nomComplet, email, hash],
-  );
 
-  const utilisateur = insertion.rows[0];
+  return transaction(async (client) => {
+    // Empêche deux créations simultanées du premier administrateur.
+    await client.query('LOCK TABLE users IN EXCLUSIVE MODE');
 
-  // Rattachement à une fiche membre créée par l'accueil avec le même email
-  await query(
-    `UPDATE membres m
-        SET user_id = $1
-      WHERE m.id = (
-        SELECT id FROM membres
-         WHERE user_id IS NULL
-           AND email IS NOT NULL
-           AND LOWER(email) = LOWER($2)
-         ORDER BY cree_le DESC
-         LIMIT 1
-      )`,
-    [utilisateur.id, email],
-  );
+    const admin = await client.query(
+      "SELECT 1 FROM users WHERE role = 'ADMIN' LIMIT 1",
+    );
+    if (admin.rowCount > 0) {
+      throw ApiError.conflict(
+        "L'application est déjà configurée. Connectez-vous avec le compte administrateur existant.",
+      );
+    }
 
-  const membre = await trouverParUtilisateur(utilisateur.id);
-  const token = signerToken(utilisateur);
+    const existant = await client.query(
+      'SELECT 1 FROM users WHERE LOWER(email) = LOWER($1)',
+      [email],
+    );
+    if (existant.rowCount > 0) {
+      throw ApiError.conflict('Un compte existe déjà avec cette adresse email.');
+    }
 
-  return {
-    token,
-    utilisateur: mapperUtilisateur(utilisateur),
-    membre,
-  };
+    const insertion = await client.query(
+      `INSERT INTO users (nom_complet, email, mot_de_passe_hash, role, actif)
+       VALUES ($1, LOWER($2), $3, 'ADMIN', TRUE)
+       RETURNING *`,
+      [nomComplet, email, hash],
+    );
+
+    const utilisateur = insertion.rows[0];
+    return {
+      token: signerToken(utilisateur),
+      utilisateur: mapperUtilisateur(utilisateur),
+      membre: null,
+    };
+  });
 }
 
 async function profil(userId) {
@@ -91,4 +108,4 @@ async function profil(userId) {
   };
 }
 
-module.exports = { connecter, inscrire, profil };
+module.exports = { connecter, etatInitialisation, initialiser, profil };

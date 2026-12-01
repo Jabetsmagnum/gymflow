@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Palette de la charte GymFlow : sombre, énergique et contrastée.
+/// Palette de la charte GOGYM : sombre, énergique et contrastée.
 class AppColors {
   const AppColors._();
 

@@ -1,5 +1,5 @@
 // =====================================================================
-// GYMFLOW - Application d'un script SQL sur la base configurée
+// GOGYM - Application d'un script SQL sur la base configurée
 // Usage :
 //   node database/appliquer-sql.js schema
 //   node database/appliquer-sql.js seed

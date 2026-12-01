@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/format.dart';
 import '../models/membre.dart';
+import '../services/pdf_carte_membre.dart';
 
 /// Affiche la carte de membre numérique en plein écran.
 Future<void> afficherCarteQr(
@@ -17,7 +18,9 @@ Future<void> afficherCarteQr(
     builder: (contexte) => Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(20),
-      child: CarteQr(membre: membre, fermeturePossible: fermeturePossible),
+      child: SingleChildScrollView(
+        child: CarteQr(membre: membre, fermeturePossible: fermeturePossible),
+      ),
     ),
   );
 }
@@ -31,6 +34,20 @@ class CarteQr extends StatelessWidget {
 
   final Membre membre;
   final bool fermeturePossible;
+
+  Future<void> _exporterPdf(BuildContext context) async {
+    final messager = ScaffoldMessenger.of(context);
+    try {
+      await partagerCarteMembrePdf(membre: membre);
+    } catch (_) {
+      messager.showSnackBar(
+        const SnackBar(
+          content: Text('Impossible de générer la carte PDF.'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +98,7 @@ class CarteQr extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'GYMFLOW',
+                        'GOGYM',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               letterSpacing: 2,
                               fontWeight: FontWeight.w800,
@@ -187,6 +204,12 @@ class CarteQr extends StatelessWidget {
                         color: AppColors.texteDesactive,
                         height: 1.4,
                       ),
+                ),
+                const SizedBox(height: 10),
+                TextButton.icon(
+                  onPressed: () => _exporterPdf(context),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                  label: const Text('Exporter la carte en PDF'),
                 ),
               ],
             ),

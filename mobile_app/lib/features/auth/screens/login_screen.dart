@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/etats.dart';
 import '../providers/auth_provider.dart';
-import 'register_screen.dart';
 
 /// Écran de connexion commun aux trois rôles.
 class LoginScreen extends StatefulWidget {
@@ -108,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'GYMFLOW',
+                                    'GOGYM',
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleLarge
@@ -226,8 +225,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               if (valeur == null || valeur.isEmpty) {
                                 return 'Saisissez votre mot de passe.';
                               }
-                              if (valeur.length < 6) {
-                                return 'Le mot de passe doit contenir au moins 6 caractères.';
+                              if (valeur.length < 8) {
+                                return 'Le mot de passe doit contenir au moins 8 caractères.';
                               }
                               return null;
                             },
@@ -246,15 +245,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 : const Text('Se connecter'),
                           ),
                           const SizedBox(height: 14),
-                          OutlinedButton(
-                            onPressed: auth.enCours
-                                ? null
-                                : () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => const RegisterScreen(),
-                                    ),
-                                  ),
-                            child: const Text('Créer un compte membre'),
+                          Text(
+                            'Application réservée à la gestion de la salle. '
+                            'Le compte administrateur est créé au premier lancement.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(height: 1.5),
                           ),
                         ],
                       ),

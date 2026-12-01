@@ -38,8 +38,9 @@ app.use(
   }),
 );
 
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+// Limite relevée pour accepter les photos de membres envoyées en base64.
+app.use(express.json({ limit: '8mb' }));
+app.use(express.urlencoded({ extended: false, limit: '8mb' }));
 
 if (!config.estProduction) {
   app.use(morgan('dev'));
@@ -52,7 +53,7 @@ app.get('/sante', async (req, res) => {
     return res.status(200).json({
       succes: true,
       statut: 'ok',
-      application: 'GymFlow API',
+      application: 'GOGYM API',
       version: '1.0.0',
       baseDeDonnees: 'connectée',
       horodatage,
@@ -70,7 +71,7 @@ app.get('/sante', async (req, res) => {
 app.get('/', (req, res) => {
   res.status(200).json({
     succes: true,
-    message: 'API GymFlow - Gestion de salle de sport et abonnements',
+    message: 'API GOGYM - Gestion de salle de sport et abonnements',
     version: '1.0.0',
     routes: '/api/v1',
     sante: '/sante',

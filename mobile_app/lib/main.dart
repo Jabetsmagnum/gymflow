@@ -36,7 +36,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => EspaceProvider()),
         ChangeNotifierProvider(create: (_) => UtilisateursProvider()),
       ],
-      child: const GymFlowApp(),
+      child: const GogymApp(),
     ),
   );
 

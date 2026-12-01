@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -10,6 +13,7 @@ import '../../../core/widgets/champs.dart';
 import '../../../core/widgets/etats.dart';
 import '../models/membre.dart';
 import '../providers/membres_provider.dart';
+import '../services/pdf_carte_membre.dart';
 
 /// Formulaire de création ou de modification d'une fiche membre.
 class MembreFormScreen extends StatefulWidget {
@@ -27,7 +31,7 @@ class _MembreFormScreenState extends State<MembreFormScreen> {
   late final TextEditingController _nom;
   late final TextEditingController _telephone;
   late final TextEditingController _email;
-  late final TextEditingController _photoUrl;
+  String? _photo;
   DateTime? _dateInscription;
   bool _enregistrement = false;
   String? _erreur;
@@ -42,7 +46,7 @@ class _MembreFormScreenState extends State<MembreFormScreen> {
     _nom = TextEditingController(text: membre?.nom ?? '');
     _telephone = TextEditingController(text: membre?.telephone ?? '');
     _email = TextEditingController(text: membre?.email ?? '');
-    _photoUrl = TextEditingController(text: membre?.photoUrl ?? '');
+    _photo = membre?.photoUrl;
     _dateInscription = membre?.dateInscription ?? DateTime.now();
   }
 
@@ -52,7 +56,6 @@ class _MembreFormScreenState extends State<MembreFormScreen> {
     _nom.dispose();
     _telephone.dispose();
     _email.dispose();
-    _photoUrl.dispose();
     super.dispose();
   }
 
@@ -67,6 +70,64 @@ class _MembreFormScreenState extends State<MembreFormScreen> {
       confirmText: 'Valider',
     );
     if (date != null) setState(() => _dateInscription = date);
+  }
+
+  /// Ouvre la galerie, compresse l'image et la conserve en data URI.
+  Future<void> _choisirPhoto() async {
+    try {
+      final fichier = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1080,
+        maxHeight: 1080,
+        imageQuality: 72,
+      );
+      if (fichier == null) return;
+
+      final octets = await fichier.readAsBytes();
+      if (octets.length > 3 * 1024 * 1024) {
+        if (!mounted) return;
+        setState(() {
+          _erreur = 'La photo dépasse 3 Mo. Choisissez une image plus légère.';
+        });
+        return;
+      }
+
+      final mime = _mimePhoto(fichier.mimeType, fichier.name);
+      if (!mounted) return;
+      setState(() {
+        _photo = 'data:$mime;base64,${base64Encode(octets)}';
+        _erreur = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _erreur = 'Impossible de charger la photo sélectionnée.';
+      });
+    }
+  }
+
+  String _mimePhoto(String? mime, String nom) {
+    const supportes = {
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+    };
+    if (mime != null && supportes.contains(mime.toLowerCase())) {
+      return mime.toLowerCase().replaceAll('image/jpg', 'image/jpeg');
+    }
+    final extension = nom.contains('.')
+        ? nom.split('.').last.toLowerCase()
+        : '';
+    return switch (extension) {
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      _ => 'image/jpeg',
+    };
+  }
+
+  void _retirerPhoto() {
+    setState(() => _photo = null);
   }
 
   Future<void> _enregistrer() async {
@@ -84,7 +145,7 @@ class _MembreFormScreenState extends State<MembreFormScreen> {
       'nom': _nom.text.trim(),
       'telephone': _telephone.text.trim(),
       'email': _email.text.trim().isEmpty ? null : _email.text.trim(),
-      'photoUrl': _photoUrl.text.trim().isEmpty ? null : _photoUrl.text.trim(),
+      'photoUrl': _photo,
       if (!_modification && _dateInscription != null)
         'dateInscription':
             _dateInscription!.toIso8601String().substring(0, 10),
@@ -105,6 +166,14 @@ class _MembreFormScreenState extends State<MembreFormScreen> {
       final membre = await provider.creer(donnees);
       if (!mounted) return;
       if (membre != null) {
+        // La carte est générée automatiquement avec le QR code du nouveau
+        // membre : elle peut être partagée, imprimée ou enregistrée.
+        try {
+          await partagerCarteMembrePdf(membre: membre);
+        } catch (_) {
+          // La fiche est créée même si le partage du PDF échoue.
+        }
+        if (!mounted) return;
         Navigator.of(context).pop(true);
         return;
       }
@@ -134,9 +203,7 @@ class _MembreFormScreenState extends State<MembreFormScreen> {
                   children: [
                     AvatarMembre(
                       nomComplet: apercu.isEmpty ? 'Nouveau Membre' : apercu,
-                      photoUrl: _photoUrl.text.trim().isEmpty
-                          ? null
-                          : _photoUrl.text.trim(),
+                      photoUrl: _photo,
                       taille: 88,
                     ),
                     const SizedBox(height: 10),
@@ -227,25 +294,82 @@ class _MembreFormScreenState extends State<MembreFormScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              ChampTexte(
-                libelle: 'Photo (URL, facultatif)',
-                controleur: _photoUrl,
-                indice: 'https://…',
-                icone: Icons.image_outlined,
-                typeClavier: TextInputType.url,
-                onChanged: (_) => setState(() {}),
-                validateur: (valeur) {
-                  final texte = valeur?.trim() ?? '';
-                  if (texte.isEmpty) return null;
-                  final uri = Uri.tryParse(texte);
-                  final estValide = uri != null &&
-                      (uri.scheme == 'http' || uri.scheme == 'https') &&
-                      uri.host.isNotEmpty;
-                  if (!estValide) {
-                    return 'Saisissez une URL valide (http:// ou https://).';
-                  }
-                  return null;
-                },
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceHaute,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.bordure),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AvatarMembre(
+                      nomComplet: apercu.isEmpty ? 'Nouveau Membre' : apercu,
+                      photoUrl: _photo,
+                      taille: 56,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Photo du membre',
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _photo == null
+                                ? 'Ajoutez un portrait pour identifier le membre.'
+                                : 'Photo sélectionnée depuis la galerie.',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                ),
+                                onPressed:
+                                    _enregistrement ? null : _choisirPhoto,
+                                icon: const Icon(
+                                  Icons.photo_library_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  _photo == null ? 'Choisir une photo' : 'Changer',
+                                ),
+                              ),
+                              if (_photo != null)
+                                TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(0, 44),
+                                  ),
+                                  onPressed: _retirerPhoto,
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Retirer'),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'JPG, PNG ou WebP. Image compressée automatiquement (3 Mo maximum).',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: AppColors.texteDesactive,
+                    ),
               ),
               if (!_modification) ...[
                 const SizedBox(height: 16),

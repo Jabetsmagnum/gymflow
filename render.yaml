@@ -1,4 +1,4 @@
-# Blueprint Render pour déployer l'API GymFlow et sa base PostgreSQL
+# Blueprint Render pour déployer l'API GOGYM et sa base PostgreSQL
 services:
   - type: web
     name: gymflow-api

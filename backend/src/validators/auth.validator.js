@@ -6,7 +6,7 @@ const schemaConnexion = z.object({
   motDePasse: z.string().min(1, 'Le mot de passe est obligatoire.'),
 });
 
-const schemaInscription = z.object({
+const schemaInitialisation = z.object({
   nomComplet: z
     .string()
     .trim()
@@ -16,4 +16,4 @@ const schemaInscription = z.object({
   motDePasse,
 });
 
-module.exports = { schemaConnexion, schemaInscription };
+module.exports = { schemaConnexion, schemaInitialisation };

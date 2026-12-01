@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Thème Material 3 sombre de GymFlow (Outfit pour les titres, Work Sans pour le texte).
+/// Thème Material 3 sombre de GOGYM (Outfit pour les titres, Work Sans pour le texte).
 class AppTheme {
   const AppTheme._();
 

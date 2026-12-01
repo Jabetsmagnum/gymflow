@@ -1,4 +1,4 @@
-# GymFlow Mobile
+# GOGYM Mobile
 
 Application Android de gestion de salle de sport et d'abonnements, développée avec Flutter.
 
@@ -6,9 +6,11 @@ Application Android de gestion de salle de sport et d'abonnements, développée 
 
 ### Personnel (ADMIN et RECEPTIONNISTE)
 
+- Création du premier compte ADMIN au lancement, sans inscription publique
 - Tableau de bord avec indicateurs, graphiques et export PDF
 - Liste des membres avec recherche, filtres et pagination
-- Création, modification et suppression de membres
+- Création, modification et suppression de membres, photo choisie dans la galerie
+- Carte de membre PDF (recto/verso) générée à la création ou depuis la fiche
 - Fiche membre avec QR code, abonnements et historique des passages
 - Gestion des formules d'abonnement
 - Souscription et renouvellement d'abonnement avec reçu PDF
@@ -19,7 +21,7 @@ Application Android de gestion de salle de sport et d'abonnements, développée 
 ### Membre
 
 - Tableau de bord personnel avec jauge des jours restants
-- Carte de membre numérique avec QR code
+- Carte de membre numérique avec QR code, exportable en PDF
 - Historique personnel des passages
 - Profil et déconnexion
 

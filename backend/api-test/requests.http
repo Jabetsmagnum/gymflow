@@ -1,7 +1,7 @@
 ### =====================================================================
-### GYMFLOW - Collection de requêtes HTTP (extension REST Client)
+### GOGYM - Collection de requêtes HTTP (extension REST Client)
 ### Prérequis : serveur lancé sur http://localhost:5000 et base initialisée
-### avec database/seed.sql (compte administrateur uniquement).
+### avec database/schema.sql puis database/seed.sql (aucun compte).
 ### Exécutez les requêtes dans l'ordre : les jetons et les identifiants
 ### créés sont réutilisés automatiquement.
 ### Les adresses de test sont fixes : pour relancer la collection,
@@ -21,7 +21,21 @@
 ### 0. Santé du service
 GET {{racine}}/sante
 
-### 1. Connexion ADMIN (compte initial du seed)
+### 0.1 État de l'initialisation de l'application
+GET {{baseUrl}}/auth/initialisation
+
+### 0.2 Création du premier ADMIN (première exécution uniquement)
+# @name creationAdmin
+POST {{baseUrl}}/auth/initialisation
+Content-Type: application/json
+
+{
+  "nomComplet": "Administrateur GOGYM",
+  "email": "{{emailAdmin}}",
+  "motDePasse": "{{motDePasseAdmin}}"
+}
+
+### 1. Connexion ADMIN
 # @name loginAdmin
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
@@ -81,7 +95,7 @@ Content-Type: application/json
 GET {{baseUrl}}/auth/me
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 7. Inscription publique d'un compte membre
+### 7. Inscription publique supprimée (doit renvoyer 404)
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 

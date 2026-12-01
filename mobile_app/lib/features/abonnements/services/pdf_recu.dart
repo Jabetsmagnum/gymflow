@@ -45,7 +45,7 @@ Future<void> partagerRecuAbonnement({
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        'GYMFLOW',
+                        'GOGYM',
                         style: pw.TextStyle(
                           color: PdfColors.white,
                           fontSize: 24,
@@ -279,7 +279,7 @@ Future<void> partagerRecuAbonnement({
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
                 pw.Text(
-                  textePdf('GymFlow • Merci de votre confiance'),
+                  textePdf('GOGYM • Merci de votre confiance'),
                   style: const pw.TextStyle(
                     fontSize: 8,
                     color: PdfColor.fromInt(0x64748B),

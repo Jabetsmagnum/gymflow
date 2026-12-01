@@ -15,6 +15,6 @@ class ApiConfig {
   /// Délai généreux pour absorber le cold start de Render (jusqu'à 60 s).
   static const Duration timeout = Duration(seconds: 60);
 
-  static const String nomApplication = 'GymFlow';
+  static const String nomApplication = 'GOGYM';
   static const String devise = 'USD';
 }

@@ -219,66 +219,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final dateFormatee = date.isEmpty
         ? date
         : '${date[0].toUpperCase()}${date.substring(1)}';
-    final prenom = auth.utilisateur?.nomComplet.split(' ').first ?? '';
+    final nom = auth.utilisateur?.nomComplet.trim() ?? '';
+    final affichage = nom.isEmpty ? 'Administrateur' : nom;
 
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'TABLEAU DE BORD',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.primaire,
-                  letterSpacing: 1.6,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Bonjour $prenom',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                dateFormatee,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.texteSecondaire),
-              ),
-            ],
+        Text(
+          'TABLEAU DE BORD',
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: AppColors.primaire,
+            letterSpacing: 1.6,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                gradient: AppColors.degradePrincipal,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Center(
-                child: Text(
-                  initiales(auth.utilisateur?.nomComplet ?? 'GY'),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.fond,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              auth.utilisateur?.role.libelle ?? '',
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: AppColors.texteSecondaire),
-            ),
-          ],
+        const SizedBox(height: 6),
+        Text(
+          'Bonjour $affichage',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          dateFormatee,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: AppColors.texteSecondaire),
         ),
       ],
     );
@@ -288,13 +254,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final kpis = statistiques.kpis;
     final variation = kpis.variationRevenus;
 
-    return GridView.count(
-      crossAxisCount: 2,
+    return GridView(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.42,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        mainAxisExtent: 116,
+      ),
       children: [
         CarteKpi(
           libelle: 'Revenus du mois',

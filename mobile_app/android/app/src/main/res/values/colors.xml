@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fond sombre de GymFlow, identique au thème OLED de l'application. -->
+    <!-- Fond sombre de GOGYM, identique au thème OLED de l'application. -->
     <color name="gymflow_fond">#0B0F14</color>
 </resources>

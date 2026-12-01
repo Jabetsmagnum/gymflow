@@ -1,9 +1,12 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../utils/format.dart';
 
-/// Avatar d'un membre : photo distante ou initiales colorées.
+/// Avatar d'un membre : photo distante, photo de la galerie ou initiales.
 class AvatarMembre extends StatelessWidget {
   const AvatarMembre({
     super.key,
@@ -18,11 +21,34 @@ class AvatarMembre extends StatelessWidget {
   final double taille;
   final Color? bordure;
 
+  static final Map<String, Uint8List> _cachePhotos = {};
+
+  ImageProvider? _image() {
+    final valeur = photoUrl?.trim();
+    if (valeur == null || valeur.isEmpty) return null;
+
+    if (valeur.startsWith('data:image/')) {
+      final separateur = valeur.indexOf(',');
+      if (separateur < 0) return null;
+      try {
+        if (_cachePhotos.length > 80) _cachePhotos.clear();
+        final octets = _cachePhotos.putIfAbsent(
+          valeur,
+          () => base64Decode(valeur.substring(separateur + 1)),
+        );
+        if (octets.isEmpty) return null;
+        return MemoryImage(octets);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    return NetworkImage(valeur);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final image = photoUrl == null || photoUrl!.isEmpty
-        ? null
-        : NetworkImage(photoUrl!);
+    final image = _image();
 
     return Container(
       width: taille,

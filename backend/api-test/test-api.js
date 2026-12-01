@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * =====================================================================
- * GYMFLOW - Tests automatisés de l'API REST
+ * GOGYM - Tests automatisés de l'API REST
  * ---------------------------------------------------------------------
  * Prérequis : le serveur doit être démarré et la base initialisée avec
  * seed.sql (compte administrateur uniquement).
@@ -111,7 +111,6 @@ const contexte = {
   planTest: null,
   abonnementTest: null,
   utilisateurTest: null,
-  inscriptionTest: null,
 };
 
 async function connexion(email, motDePasse, libelle) {
@@ -129,7 +128,7 @@ async function connexion(email, motDePasse, libelle) {
 
 async function executerTests() {
   console.log(couleurs.gras('\n══════════════════════════════════════════════════════'));
-  console.log(couleurs.gras('  GYMFLOW - TESTS COMPLETS DE L’API REST'));
+  console.log(couleurs.gras('  GOGYM - TESTS COMPLETS DE L’API REST'));
   console.log(couleurs.gras('══════════════════════════════════════════════════════'));
   console.log(couleurs.gris(`  Cible : ${BASE_URL}`));
   console.log(couleurs.gris(`  Date  : ${new Date().toLocaleString('fr-FR')}`));
@@ -153,12 +152,66 @@ async function executerTests() {
   const emailReception = `reception.${suffixe}@gymflow.test`;
   const emailMembre = `membre.${suffixe}@gymflow.test`;
 
-  contexte.admin = await connexion('admin@gymflow.cm', 'Passer@123', 'ADMIN');
+  const emailAdmin = 'admin@gymflow.cm';
+  const motDePasseAdmin = 'Passer@123';
+
+  // Premier lancement : la base ne contient aucun compte. La suite crée
+  // elle-même l'administrateur via l'endpoint public d'initialisation.
+  const etatInitial = await api('GET', '/auth/initialisation', {
+    statutAttendu: 200,
+  });
+  verifier(
+    typeof etatInitial.donnees?.donnees?.requise === 'boolean',
+    "GET /auth/initialisation indique si la configuration est requise",
+    JSON.stringify(etatInitial.donnees),
+  );
+
+  if (etatInitial.donnees?.donnees?.requise === true) {
+    const creationAdmin = await api('POST', '/auth/initialisation', {
+      corps: {
+        nomComplet: 'Administrateur Test',
+        email: emailAdmin,
+        motDePasse: motDePasseAdmin,
+      },
+      statutAttendu: 201,
+    });
+    verifier(
+      creationAdmin.donnees?.donnees?.utilisateur?.role === 'ADMIN' &&
+        Boolean(creationAdmin.donnees?.donnees?.token),
+      "L'initialisation crée le premier compte ADMIN",
+      JSON.stringify(creationAdmin.donnees),
+    );
+    contexte.admin = creationAdmin.donnees?.donnees || null;
+  } else {
+    contexte.admin = await connexion(emailAdmin, motDePasseAdmin, 'ADMIN');
+  }
+
   if (!contexte.admin?.token) {
     throw new Error(
-      'Connexion administrateur impossible. Vérifiez que seed.sql a été exécuté et que le compte admin existe.',
+      "Connexion administrateur impossible. Réinitialisez la base de test avec schema.sql puis seed.sql.",
     );
   }
+
+  const etatApres = await api('GET', '/auth/initialisation', {
+    statutAttendu: 200,
+  });
+  verifier(
+    etatApres.donnees?.donnees?.requise === false,
+    "L'initialisation n'est plus requise après création de l'ADMIN",
+  );
+
+  const initialisationRefusee = await api('POST', '/auth/initialisation', {
+    corps: {
+      nomComplet: 'Second Administrateur',
+      email: `second-admin.${suffixe}@gymflow.test`,
+      motDePasse: 'Second@12345',
+    },
+    statutAttendu: 409,
+  });
+  verifier(
+    initialisationRefusee.statut === 409,
+    'La création du premier administrateur est refusée une fois configurée',
+  );
 
   // Comptes de test créés par l'ADMIN : la suite ne dépend d'aucune donnée métier du seed.
   const creationReception = await api('POST', '/utilisateurs', {
@@ -194,6 +247,15 @@ async function executerTests() {
   if (!contexte.membre?.token) {
     throw new Error('Connexion impossible avec le compte MEMBRE de test.');
   }
+
+  const espaceSansFiche = await api('GET', '/membres/moi/espace', {
+    token: contexte.membre.token,
+    statutAttendu: 404,
+  });
+  verifier(
+    espaceSansFiche.statut === 404,
+    "Un compte MEMBRE sans fiche membre obtient 404 sur son espace",
+  );
 
   // Fixtures métier utilisées par les scénarios de contrôle d'accès.
   const creationPlanEspace = await api('POST', '/plans', {
@@ -314,32 +376,18 @@ async function executerTests() {
     'GET /auth/me renvoie le rôle ADMIN',
   );
 
-  // Inscription publique d'un compte membre
-  const emailInscription = `inscrit.${Date.now()}@gymflow.test`;
-  const inscription = await api('POST', '/auth/register', {
-    corps: { nomComplet: 'Compte Test Inscription', email: emailInscription, motDePasse: 'Test@12345' },
-    statutAttendu: 201,
-  });
-  verifier(
-    inscription.statut === 201 && inscription.donnees?.donnees?.utilisateur?.role === 'MEMBRE',
-    "L'inscription publique crée un compte MEMBRE",
-    JSON.stringify(inscription.donnees),
-  );
-  contexte.inscriptionTest = inscription.donnees?.donnees?.utilisateur || null;
-
-  const doublon = await api('POST', '/auth/register', {
-    corps: { nomComplet: 'Doublon', email: emailInscription, motDePasse: 'Test@12345' },
-    statutAttendu: 409,
-  });
-  verifier(doublon.statut === 409, 'Une inscription avec un email existant renvoie 409');
-
-  const espaceSansFiche = await api('GET', '/membres/moi/espace', {
-    token: inscription.donnees?.donnees?.token,
+  // L'inscription publique a été retirée : seuls les ADMIN créent des comptes.
+  const inscriptionSupprimee = await api('POST', '/auth/register', {
+    corps: {
+      nomComplet: 'Inscription Interdite',
+      email: `inscrit.${suffixe}@gymflow.test`,
+      motDePasse: 'Test@12345',
+    },
     statutAttendu: 404,
   });
   verifier(
-    espaceSansFiche.statut === 404,
-    "Un compte MEMBRE sans fiche membre obtient 404 sur son espace",
+    inscriptionSupprimee.statut === 404,
+    "L'inscription publique des membres a été supprimée",
   );
 
   // -------------------------------------------------------------------
@@ -417,6 +465,9 @@ async function executerTests() {
   section('3. Membres : CRUD, recherche et filtres');
   // -------------------------------------------------------------------
   const telephone = `69${String(Date.now()).slice(-8)}`;
+  // Image PNG 1x1 envoyée comme la galerie mobile : data URI base64.
+  const photoTest =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const creationMembre = await api('POST', '/membres', {
     token: contexte.reception.token,
     corps: {
@@ -424,7 +475,7 @@ async function executerTests() {
       prenom: 'Amina',
       telephone,
       email: `amina.${Date.now()}@gymflow.test`,
-      photoUrl: 'https://i.pravatar.cc/300?img=5',
+      photoUrl: photoTest,
     },
     statutAttendu: 201,
   });
@@ -433,6 +484,20 @@ async function executerTests() {
     creationMembre.statut === 201 && Boolean(contexte.nouveauMembre?.id),
     'RECEPTIONNISTE inscrit un nouveau membre (201)',
     JSON.stringify(creationMembre.donnees),
+  );
+  verifier(
+    contexte.nouveauMembre?.photoUrl === photoTest,
+    'La photo de la galerie (data URI) est enregistrée et renvoyée',
+  );
+
+  const photoInvalide = await api('PUT', `/membres/${contexte.nouveauMembre?.id}`, {
+    token: contexte.reception.token,
+    corps: { photoUrl: 'ftp://exemple.test/photo.jpg' },
+    statutAttendu: 422,
+  });
+  verifier(
+    photoInvalide.statut === 422,
+    'Une photo hors galerie ou URL HTTP valide est refusée (422)',
   );
   verifier(
     /^GYM-\d{4}-\d{3}$/.test(contexte.nouveauMembre?.matricule || ''),
@@ -977,7 +1042,6 @@ async function executerTests() {
   }
   for (const compte of [
     contexte.utilisateurTest,
-    contexte.inscriptionTest,
     contexte.compteMembre,
     contexte.compteReception,
   ]) {
@@ -996,7 +1060,6 @@ async function executerTests() {
   contexte.membreSansAbonnement = null;
   contexte.planEspace = null;
   contexte.utilisateurTest = null;
-  contexte.inscriptionTest = null;
   contexte.compteMembre = null;
   contexte.compteReception = null;
 
@@ -1024,7 +1087,6 @@ async function nettoyageSecours() {
     }
     for (const compte of [
       contexte.utilisateurTest,
-      contexte.inscriptionTest,
       contexte.compteMembre,
       contexte.compteReception,
     ]) {

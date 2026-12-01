@@ -10,17 +10,17 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('Affiche l’écran de démarrage GymFlow', (
+  testWidgets('Affiche l’écran de démarrage GOGYM', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => AuthProvider(),
-        child: const GymFlowApp(),
+        child: const GogymApp(),
       ),
     );
 
-    expect(find.text('GYMFLOW'), findsOneWidget);
+    expect(find.text('GOGYM'), findsOneWidget);
     expect(find.text('Votre salle, sous contrôle.'), findsOneWidget);
     expect(find.text('Préparation de votre espace…'), findsOneWidget);
   });

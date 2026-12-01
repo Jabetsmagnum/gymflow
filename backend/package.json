@@ -1,7 +1,7 @@
 {
   "name": "gymflow-api",
   "version": "1.0.0",
-  "description": "API REST de gestion de salle de sport et d'abonnements - GymFlow",
+  "description": "API REST de gestion de salle de sport et d'abonnements - GOGYM",
   "main": "src/server.js",
   "private": true,
   "engines": {
@@ -21,7 +21,7 @@
     "postgresql",
     "api-rest"
   ],
-  "author": "Équipe GymFlow",
+  "author": "Équipe GOGYM",
   "license": "MIT",
   "dependencies": {
     "bcryptjs": "^2.4.3",

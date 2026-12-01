@@ -169,7 +169,7 @@ class MembreAccueilScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'MA CARTE GYMFLOW',
+                  'MA CARTE GOGYM',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         letterSpacing: 1.6,
                         fontWeight: FontWeight.w700,
