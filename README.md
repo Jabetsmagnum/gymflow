@@ -462,7 +462,7 @@ Le fichier `render.yaml` décrit :
 2. Sur Render : **New > Blueprint**, sélectionner le dépôt.
 3. Render crée le service et la base, puis injecte `DATABASE_URL`.
 4. `JWT_SECRET` est généré automatiquement.
-5. Après le premier déploiement, copiez l'**External Database URL** depuis le tableau de bord Render, puis appliquez le schéma et le seed (compte administrateur initial) depuis votre machine. L'utilitaire fourni ne nécessite aucun client PostgreSQL :
+5. Après le premier déploiement, copiez l'**External Database URL** depuis le tableau de bord Render, puis appliquez le schéma et le seed (aucun compte) depuis votre machine. L'utilitaire fourni ne nécessite aucun client PostgreSQL :
 
 ```powershell
 cd backend
@@ -489,13 +489,13 @@ Le plan gratuit Render met le service en veille après inactivité. L'applicatio
 ```powershell
 cd C:\Users\gjabe\gymflow
 git add .
-git commit -m "Version finale : comptes de démonstration retirés, devise USD"
+git commit -m "Mise à jour de l'application"
 git push origin main
 ```
 
 Sinon, dans le tableau de bord Render : service `gymflow-api-vitg` > **Manual Deploy** > **Deploy latest commit**. Vérifiez ensuite `https://gymflow-api-vitg.onrender.com/sante`.
 
-**Base de données** : le seed est destructif et remet la base à zéro (compte administrateur initial uniquement).
+**Base de données** : le seed est destructif et remet la base à zéro (aucun compte). Au lancement suivant, l'application propose de créer le compte administrateur.
 
 ```powershell
 cd C:\Users\gjabe\gymflow\backend
