@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/format.dart';
 import '../../../core/widgets/boutons.dart';
 import '../../../core/widgets/champs.dart';
 import '../../../core/widgets/etats.dart';
@@ -40,7 +41,7 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
       text: widget.plan == null ? '30' : '${widget.plan!.dureeJours}',
     );
     _prix = TextEditingController(
-      text: widget.plan == null ? '' : widget.plan!.prix.toStringAsFixed(0),
+      text: widget.plan == null ? '' : montantPourSaisie(widget.plan!.prix),
     );
     _accesIllimite = widget.plan?.accesIllimite ?? true;
   }
@@ -65,10 +66,11 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
 
     final donnees = <String, dynamic>{
       'nom': _nom.text.trim(),
-      'description':
-          _description.text.trim().isEmpty ? null : _description.text.trim(),
+      'description': _description.text.trim().isEmpty
+          ? null
+          : _description.text.trim(),
       'dureeJours': int.parse(_duree.text),
-      'prix': int.parse(_prix.text),
+      'prix': lireMontantSaisie(_prix.text),
       'accesIllimite': _accesIllimite,
     };
 
@@ -170,14 +172,18 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
               ),
               const SizedBox(height: 16),
               ChampTexte(
-                libelle: 'Prix (FCFA)',
+                libelle: 'Prix (USD)',
                 controleur: _prix,
-                indice: '15000',
+                indice: '25.00',
                 icone: Icons.payments_outlined,
-                typeClavier: TextInputType.number,
-                formatteurs: [FilteringTextInputFormatter.digitsOnly],
+                typeClavier: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                formatteurs: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
                 validateur: (valeur) {
-                  final prix = int.tryParse(valeur ?? '');
+                  final prix = lireMontantSaisie(valeur);
                   if (prix == null || prix <= 0) {
                     return 'Saisissez un prix supérieur à zéro.';
                   }
@@ -193,7 +199,8 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
                 ),
                 child: SwitchListTile(
                   value: _accesIllimite,
-                  onChanged: (valeur) => setState(() => _accesIllimite = valeur),
+                  onChanged: (valeur) =>
+                      setState(() => _accesIllimite = valeur),
                   title: Text(
                     'Accès illimité',
                     style: Theme.of(context).textTheme.titleSmall,
@@ -210,7 +217,9 @@ class _PlanFormScreenState extends State<PlanFormScreen> {
               ),
               const SizedBox(height: 28),
               BoutonChargement(
-                libelle: _modification ? 'Enregistrer la formule' : 'Créer la formule',
+                libelle: _modification
+                    ? 'Enregistrer la formule'
+                    : 'Créer la formule',
                 icone: Icons.save_outlined,
                 chargement: _enregistrement,
                 onPressed: _enregistrer,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/config/api_config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_carte.dart';
 import '../../../core/widgets/avatar_membre.dart';
@@ -65,10 +64,10 @@ class PlusScreen extends StatelessWidget {
             Text(
               'MON ESPACE',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.primaire,
-                    letterSpacing: 1.6,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: AppColors.primaire,
+                letterSpacing: 1.6,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 5),
             Text('Plus', style: Theme.of(context).textTheme.headlineMedium),
@@ -82,7 +81,9 @@ class PlusScreen extends StatelessWidget {
                   colors: [Color(0xFF1E2A36), Color(0xFF121A22)],
                 ),
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: AppColors.primaire.withValues(alpha: 0.28)),
+                border: Border.all(
+                  color: AppColors.primaire.withValues(alpha: 0.28),
+                ),
               ),
               child: Row(
                 children: [
@@ -98,9 +99,8 @@ class PlusScreen extends StatelessWidget {
                       children: [
                         Text(
                           utilisateur?.nomComplet ?? 'Utilisateur',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -151,7 +151,9 @@ class PlusScreen extends StatelessWidget {
                     titre: 'Historique des accès',
                     sousTitre: 'Journal complet des passages et refus',
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const HistoriqueAccesScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const HistoriqueAccesScreen(),
+                      ),
                     ),
                   ),
                   if (auth.estAdmin) ...[
@@ -161,7 +163,9 @@ class PlusScreen extends StatelessWidget {
                       titre: 'Comptes utilisateurs',
                       sousTitre: 'Équipe, rôles et accès à l’application',
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const UtilisateursScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const UtilisateursScreen(),
+                        ),
                       ),
                     ),
                   ],
@@ -189,13 +193,6 @@ class PlusScreen extends StatelessWidget {
                     sousTitre: 'Version 1.0.0 • Gestion de salle de sport',
                     onTap: () => _aPropos(context),
                   ),
-                  const Divider(height: 1),
-                  _ElementMenu(
-                    icone: Icons.dns_outlined,
-                    titre: 'Serveur connecté',
-                    sousTitre: ApiConfig.baseUrl,
-                    onTap: null,
-                  ),
                 ],
               ),
             ),
@@ -204,7 +201,9 @@ class PlusScreen extends StatelessWidget {
               onPressed: () => _deconnexion(context),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.danger,
-                side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
+                side: BorderSide(
+                  color: AppColors.danger.withValues(alpha: 0.4),
+                ),
               ),
               icon: const Icon(Icons.logout_rounded, size: 19),
               label: const Text('Se déconnecter'),
@@ -213,9 +212,8 @@ class PlusScreen extends StatelessWidget {
             Text(
               'GymFlow • ${DateTime.now().year}',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.texteDesactive,
-                  ),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: AppColors.texteDesactive),
             ),
           ],
         ),

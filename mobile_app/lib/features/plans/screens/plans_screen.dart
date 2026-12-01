@@ -34,9 +34,9 @@ class _PlansScreenState extends State<PlansScreen> {
   }
 
   Future<void> _ouvrirFormulaire({PlanAbonnement? plan}) async {
-    final enregistre = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => PlanFormScreen(plan: plan)),
-    );
+    final enregistre = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => PlanFormScreen(plan: plan)));
     if (!mounted || enregistre != true) return;
     await context.read<PlansProvider>().charger(silencieux: true);
   }
@@ -70,7 +70,9 @@ class _PlansScreenState extends State<PlansScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(erreur ?? 'Formule supprimée.'),
-        backgroundColor: erreur == null ? AppColors.surfaceHaute : AppColors.danger,
+        backgroundColor: erreur == null
+            ? AppColors.surfaceHaute
+            : AppColors.danger,
       ),
     );
   }
@@ -150,8 +152,7 @@ class _PlansScreenState extends State<PlansScreen> {
           EtatVide(
             icone: Icons.card_membership_outlined,
             titre: 'Aucune formule',
-            message:
-                'Créez vos formules (mensuelle, trimestrielle, annuelle…) pour permettre les souscriptions.',
+            message: 'Créez vos formules (mensuelle, trimestrielle, annuelle…) pour permettre les souscriptions.',
             libelleAction: auth.estAdmin ? 'Créer une formule' : null,
             onAction: auth.estAdmin ? () => _ouvrirFormulaire() : null,
           ),
@@ -164,7 +165,11 @@ class _PlansScreenState extends State<PlansScreen> {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 100),
       children: [
         Text(
-          pluriel(provider.plans.length, 'formule disponible', 'formules disponibles'),
+          pluriel(
+            provider.plans.length,
+            'formule disponible',
+            'formules disponibles',
+          ),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -185,7 +190,11 @@ class _PlansScreenState extends State<PlansScreen> {
             couleur: AppColors.surfaceHaute,
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.texteSecondaire),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: AppColors.texteSecondaire,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -280,9 +289,16 @@ class _CarteFormule extends StatelessWidget {
                       height: 44,
                       child: Row(
                         children: [
-                          Icon(Icons.delete_outline_rounded, size: 19, color: AppColors.danger),
+                          Icon(
+                            Icons.delete_outline_rounded,
+                            size: 19,
+                            color: AppColors.danger,
+                          ),
                           SizedBox(width: 10),
-                          Text('Supprimer', style: TextStyle(color: AppColors.danger)),
+                          Text(
+                            'Supprimer',
+                            style: TextStyle(color: AppColors.danger),
+                          ),
                         ],
                       ),
                     ),
@@ -303,12 +319,12 @@ class _CarteFormule extends StatelessWidget {
           Row(
             children: [
               Text(
-                formatFcfa(plan.prix),
+                formatMontant(plan.prix),
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontSize: 21,
-                      color: AppColors.primaire,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  fontSize: 21,
+                  color: AppColors.primaire,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(width: 4),
               Padding(
@@ -331,13 +347,16 @@ class _CarteFormule extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.all_inclusive_rounded, size: 15, color: AppColors.succes),
+                const Icon(
+                  Icons.all_inclusive_rounded,
+                  size: 15,
+                  color: AppColors.succes,
+                ),
                 const SizedBox(width: 5),
                 Text(
                   'Accès illimité à la salle',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.succes,
-                      ),
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: AppColors.succes),
                 ),
               ],
             ),

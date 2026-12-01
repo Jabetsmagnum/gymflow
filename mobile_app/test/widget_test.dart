@@ -10,7 +10,9 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('Affiche l’écran de démarrage GymFlow', (WidgetTester tester) async {
+  testWidgets('Affiche l’écran de démarrage GymFlow', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => AuthProvider(),
@@ -20,13 +22,6 @@ void main() {
 
     expect(find.text('GYMFLOW'), findsOneWidget);
     expect(find.text('Votre salle, sous contrôle.'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 4));
-    expect(
-      find.text(
-        'Réveil du serveur en cours. La première connexion peut prendre jusqu’à 60 secondes.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Préparation de votre espace…'), findsOneWidget);
   });
 }

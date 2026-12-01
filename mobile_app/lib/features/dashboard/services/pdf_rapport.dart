@@ -58,7 +58,10 @@ pw.Widget _enTete(String titre, String sousTitre, String generePar) {
               ),
               pw.Text(
                 textePdf(titre),
-                style: const pw.TextStyle(fontSize: 9, color: PdfColor.fromInt(0x475569)),
+                style: const pw.TextStyle(
+                  fontSize: 9,
+                  color: PdfColor.fromInt(0x475569),
+                ),
               ),
             ],
           ),
@@ -76,7 +79,10 @@ pw.Widget _enTete(String titre, String sousTitre, String generePar) {
             ),
             pw.Text(
               textePdf('Par $generePar'),
-              style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0x94A3B8)),
+              style: const pw.TextStyle(
+                fontSize: 8,
+                color: PdfColor.fromInt(0x94A3B8),
+              ),
             ),
           ],
         ),
@@ -102,10 +108,30 @@ pw.Widget _titreSection(String texte) {
 
 pw.Widget _tableauKpis(KpisDashboard kpis) {
   final donnees = [
-    ['Revenus du mois', formatFcfa(kpis.revenusMois), 'Membres actifs', '${kpis.membresActifs}'],
-    ['Revenus cumulés', formatFcfa(kpis.revenusTotal), 'Membres expirés', '${kpis.membresExpires}'],
-    ['Entrées du jour', '${kpis.entreesJour}', 'Membres suspendus', '${kpis.membresSuspendus}'],
-    ['Alertes à 7 jours', '${kpis.alertesExpiration}', 'Total membres', '${kpis.membresTotal}'],
+    [
+      'Revenus du mois',
+      formatMontant(kpis.revenusMois),
+      'Membres actifs',
+      '${kpis.membresActifs}',
+    ],
+    [
+      'Revenus cumulés',
+      formatMontant(kpis.revenusTotal),
+      'Membres expirés',
+      '${kpis.membresExpires}',
+    ],
+    [
+      'Entrées du jour',
+      '${kpis.entreesJour}',
+      'Membres suspendus',
+      '${kpis.membresSuspendus}',
+    ],
+    [
+      'Alertes à 7 jours',
+      '${kpis.alertesExpiration}',
+      'Total membres',
+      '${kpis.membresTotal}',
+    ],
   ].map((ligne) => ligne.map(textePdf).toList()).toList();
 
   return pw.TableHelper.fromTextArray(
@@ -113,7 +139,10 @@ pw.Widget _tableauKpis(KpisDashboard kpis) {
     border: pw.TableBorder.all(color: _bordure, width: 0.6),
     headerCount: 0,
     cellPadding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-    cellStyle: const pw.TextStyle(fontSize: 8.5, color: PdfColor.fromInt(0x334155)),
+    cellStyle: const pw.TextStyle(
+      fontSize: 8.5,
+      color: PdfColor.fromInt(0x334155),
+    ),
     cellAlignments: const {
       0: pw.Alignment.centerLeft,
       1: pw.Alignment.centerRight,
@@ -147,7 +176,9 @@ pw.Widget _graphiqueRevenus(List<EvolutionRevenu> evolution) {
       crossAxisAlignment: pw.CrossAxisAlignment.end,
       mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
       children: evolution.map((element) {
-        final ratio = maximum <= 0 ? 0.0 : (element.revenus / maximum).clamp(0.0, 1.0);
+        final ratio = maximum <= 0
+            ? 0.0
+            : (element.revenus / maximum).clamp(0.0, 1.0);
         final hauteur = 8 + (ratio * 72);
         return pw.Expanded(
           child: pw.Column(
@@ -163,7 +194,9 @@ pw.Widget _graphiqueRevenus(List<EvolutionRevenu> evolution) {
                 height: hauteur,
                 decoration: pw.BoxDecoration(
                   color: _orange,
-                  borderRadius: const pw.BorderRadius.vertical(top: pw.Radius.circular(3)),
+                  borderRadius: const pw.BorderRadius.vertical(
+                    top: pw.Radius.circular(3),
+                  ),
                 ),
               ),
               pw.SizedBox(height: 4),
@@ -184,7 +217,10 @@ pw.Widget _graphiqueRevenus(List<EvolutionRevenu> evolution) {
 }
 
 pw.Widget _tableauRepartition(List<RepartitionStatut> repartition) {
-  final total = repartition.fold<int>(0, (somme, element) => somme + element.total);
+  final total = repartition.fold<int>(
+    0,
+    (somme, element) => somme + element.total,
+  );
   final donnees = repartition.map((element) {
     final pourcentage = total == 0 ? 0 : (element.total / total * 100).round();
     return [
@@ -205,7 +241,10 @@ pw.Widget _tableauRepartition(List<RepartitionStatut> repartition) {
       color: PdfColors.white,
     ),
     headerAlignment: pw.Alignment.centerLeft,
-    cellStyle: const pw.TextStyle(fontSize: 8.5, color: PdfColor.fromInt(0x334155)),
+    cellStyle: const pw.TextStyle(
+      fontSize: 8.5,
+      color: PdfColor.fromInt(0x334155),
+    ),
     cellPadding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
     cellAlignments: const {
       0: pw.Alignment.centerLeft,
@@ -219,11 +258,13 @@ pw.Widget _tableauTopPlans(List<TopPlan> plans) {
   return pw.TableHelper.fromTextArray(
     headers: ['Formule', 'Souscriptions', 'Revenus'],
     data: plans
-        .map((plan) => [
-              textePdf(plan.nom),
-              '${plan.total}',
-              textePdf(formatFcfa(plan.revenus)),
-            ])
+        .map(
+          (plan) => [
+            textePdf(plan.nom),
+            '${plan.total}',
+            textePdf(formatMontant(plan.revenus)),
+          ],
+        )
         .toList(),
     border: pw.TableBorder.all(color: _bordure, width: 0.6),
     headerDecoration: pw.BoxDecoration(color: _fond),
@@ -233,7 +274,10 @@ pw.Widget _tableauTopPlans(List<TopPlan> plans) {
       color: PdfColors.white,
     ),
     headerAlignment: pw.Alignment.centerLeft,
-    cellStyle: const pw.TextStyle(fontSize: 8.5, color: PdfColor.fromInt(0x334155)),
+    cellStyle: const pw.TextStyle(
+      fontSize: 8.5,
+      color: PdfColor.fromInt(0x334155),
+    ),
     cellPadding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
     cellAlignments: const {
       0: pw.Alignment.centerLeft,
@@ -269,7 +313,10 @@ pw.Widget _tableauEntrees(List<dynamic> entrees) {
       color: PdfColors.white,
     ),
     headerAlignment: pw.Alignment.centerLeft,
-    cellStyle: const pw.TextStyle(fontSize: 7.5, color: PdfColor.fromInt(0x334155)),
+    cellStyle: const pw.TextStyle(
+      fontSize: 7.5,
+      color: PdfColor.fromInt(0x334155),
+    ),
     cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 5),
     cellBuilder: (index, valeur, rowNum) {
       if (index == 3) {
@@ -304,8 +351,12 @@ List<pw.Widget> _tableauxMembres(List<Membre> membres) {
             textePdf(membre.matricule),
             libelleStatutMembre(membre.statut.code),
             textePdf(membre.planActuel?.nom ?? '—'),
-            textePdf(formatDate(membre.abonnementActuel?.dateFin?.toIso8601String())),
-            membre.abonnementActuel == null ? textePdf('—') : '${membre.joursRestants}',
+            textePdf(
+              formatDate(membre.abonnementActuel?.dateFin?.toIso8601String()),
+            ),
+            membre.abonnementActuel == null
+                ? textePdf('—')
+                : '${membre.joursRestants}',
           ];
         }).toList(),
         border: pw.TableBorder.all(color: _bordure, width: 0.6),
@@ -316,7 +367,10 @@ List<pw.Widget> _tableauxMembres(List<Membre> membres) {
           color: PdfColors.white,
         ),
         headerAlignment: pw.Alignment.centerLeft,
-        cellStyle: const pw.TextStyle(fontSize: 7, color: PdfColor.fromInt(0x334155)),
+        cellStyle: const pw.TextStyle(
+          fontSize: 7,
+          color: PdfColor.fromInt(0x334155),
+        ),
         cellPadding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
         cellAlignments: const {
           0: pw.Alignment.centerLeft,
@@ -332,8 +386,8 @@ List<pw.Widget> _tableauxMembres(List<Membre> membres) {
             final couleur = texte == 'Actif'
                 ? _succes
                 : texte == 'Suspendu'
-                    ? _danger
-                    : _avertissement;
+                ? _danger
+                : _avertissement;
             return pw.Text(
               texte,
               style: pw.TextStyle(
@@ -365,11 +419,17 @@ pw.Widget _piedDePage(pw.Context contexte) {
       children: [
         pw.Text(
           textePdf('GymFlow • Document confidentiel réservé à la direction'),
-          style: const pw.TextStyle(fontSize: 7, color: PdfColor.fromInt(0x94A3B8)),
+          style: const pw.TextStyle(
+            fontSize: 7,
+            color: PdfColor.fromInt(0x94A3B8),
+          ),
         ),
         pw.Text(
           'Page ${contexte.pageNumber} / ${contexte.pagesCount}',
-          style: const pw.TextStyle(fontSize: 7, color: PdfColor.fromInt(0x94A3B8)),
+          style: const pw.TextStyle(
+            fontSize: 7,
+            color: PdfColor.fromInt(0x94A3B8),
+          ),
         ),
       ],
     ),
@@ -424,7 +484,8 @@ Future<void> partagerTableauDeBord({
   final octets = await document.save();
   await Printing.sharePdf(
     bytes: octets,
-    filename: 'gymflow_tableau_de_bord_${DateTime.now().millisecondsSinceEpoch}.pdf',
+    filename:
+        'gymflow_tableau_de_bord_${DateTime.now().millisecondsSinceEpoch}.pdf',
   );
 }
 
@@ -479,6 +540,7 @@ Future<void> partagerRapportGlobal({
   final octets = await document.save();
   await Printing.sharePdf(
     bytes: octets,
-    filename: 'gymflow_rapport_global_${DateTime.now().millisecondsSinceEpoch}.pdf',
+    filename:
+        'gymflow_rapport_global_${DateTime.now().millisecondsSinceEpoch}.pdf',
   );
 }

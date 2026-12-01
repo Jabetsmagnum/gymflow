@@ -69,14 +69,22 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
         (plan) => plan.id == (planIdActuel ?? planActuel),
         orElse: () => plans.first,
       );
-      _montant.text = _plan!.prix.toStringAsFixed(0);
+      _montant.text = montantPourSaisie(_plan!.prix);
       if (widget.estRenouvellement) {
         final fin = widget.abonnementARenouveler!.dateFin;
         final maintenant = DateTime.now();
-        final aujourdHui = DateTime(maintenant.year, maintenant.month, maintenant.day);
+        final aujourdHui = DateTime(
+          maintenant.year,
+          maintenant.month,
+          maintenant.day,
+        );
         final lendemain = fin == null
             ? aujourdHui
-            : DateTime(fin.year, fin.month, fin.day).add(const Duration(days: 1));
+            : DateTime(
+                fin.year,
+                fin.month,
+                fin.day,
+              ).add(const Duration(days: 1));
         // Le backend repart de GREATEST(date_fin + 1, CURRENT_DATE) :
         // l'aperçu doit refléter la même règle pour un abonnement déjà expiré.
         _dateDebut = lendemain.isBefore(aujourdHui) ? aujourdHui : lendemain;
@@ -93,7 +101,7 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
   void _selectionnerPlan(PlanAbonnement plan) {
     setState(() {
       _plan = plan;
-      _montant.text = plan.prix.toStringAsFixed(0);
+      _montant.text = montantPourSaisie(plan.prix);
     });
   }
 
@@ -123,7 +131,7 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
       _erreur = null;
     });
 
-    final montant = double.tryParse(_montant.text.replaceAll(RegExp(r'[^0-9]'), ''));
+    final montant = lireMontantSaisie(_montant.text);
     final corps = <String, dynamic>{
       'planId': _plan!.id,
       'modePaiement': _modePaiement,
@@ -174,7 +182,9 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.estRenouvellement ? 'Renouveler l’abonnement' : 'Nouvel abonnement',
+          widget.estRenouvellement
+              ? 'Renouveler l’abonnement'
+              : 'Nouvel abonnement',
         ),
       ),
       body: SafeArea(
@@ -199,9 +209,8 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
                         children: [
                           Text(
                             widget.membre.nomComplet,
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           Text(
                             widget.membre.matricule,
@@ -214,9 +223,9 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
                       Text(
                         'Renouvellement',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.primaire,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: AppColors.primaire,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                   ],
                 ),
@@ -229,10 +238,10 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
               Text(
                 'FORMULE',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.primaire,
-                      letterSpacing: 1.4,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: AppColors.primaire,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 12),
               if (plansProvider.chargement && plansProvider.plans.isEmpty)
@@ -242,8 +251,7 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
                 )
               else if (plansProvider.plans.isEmpty)
                 BandeauErreur(
-                  message: plansProvider.erreur ??
-                      'Aucune formule disponible. Créez une formule avant de souscrire.',
+                  message: plansProvider.erreur ?? 'Aucune formule disponible. Créez une formule avant de souscrire.',
                   onReessayer: () => plansProvider.charger(),
                 )
               else
@@ -261,10 +269,10 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
               Text(
                 'PAIEMENT',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.primaire,
-                      letterSpacing: 1.4,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: AppColors.primaire,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -293,14 +301,18 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
               ),
               const SizedBox(height: 18),
               ChampTexte(
-                libelle: 'Montant encaissé (FCFA)',
+                libelle: 'Montant encaissé (USD)',
                 controleur: _montant,
-                indice: '0',
+                indice: '25.00',
                 icone: Icons.payments_outlined,
-                typeClavier: TextInputType.number,
-                formatteurs: [FilteringTextInputFormatter.digitsOnly],
+                typeClavier: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                formatteurs: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
                 validateur: (valeur) {
-                  final montant = int.tryParse(valeur ?? '');
+                  final montant = lireMontantSaisie(valeur);
                   if (montant == null || montant <= 0) {
                     return 'Saisissez un montant valide.';
                   }
@@ -319,7 +331,10 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
                   onTap: _choisirDate,
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 15,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceHaute,
                       borderRadius: BorderRadius.circular(16),
@@ -431,7 +446,9 @@ class _CartePlan extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: selectionne ? AppColors.primaire : AppColors.texteDesactive,
+                color: selectionne
+                    ? AppColors.primaire
+                    : AppColors.texteDesactive,
                 width: 2,
               ),
             ),
@@ -457,9 +474,8 @@ class _CartePlan extends StatelessWidget {
               children: [
                 Text(
                   plan.nom,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -470,11 +486,11 @@ class _CartePlan extends StatelessWidget {
             ),
           ),
           Text(
-            formatFcfa(plan.prix),
+            formatMontant(plan.prix),
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.primaire,
-                  fontWeight: FontWeight.w800,
-                ),
+              color: AppColors.primaire,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
@@ -519,7 +535,9 @@ class _ChoixPaiement extends StatelessWidget {
               Icon(
                 icone,
                 size: 18,
-                color: selectionne ? AppColors.primaire : AppColors.texteSecondaire,
+                color: selectionne
+                    ? AppColors.primaire
+                    : AppColors.texteSecondaire,
               ),
               const SizedBox(width: 7),
               Text(
@@ -557,19 +575,15 @@ class _LigneRecapitulatif extends StatelessWidget {
         Icon(icone, size: 18, color: AppColors.texteSecondaire),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            libelle,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          child: Text(libelle, style: Theme.of(context).textTheme.bodySmall),
         ),
         const SizedBox(width: 10),
         Flexible(
           child: Text(
             valeur,
             textAlign: TextAlign.right,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
       ],

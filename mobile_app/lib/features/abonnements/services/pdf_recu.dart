@@ -64,8 +64,10 @@ Future<void> partagerRecuAbonnement({
                     ],
                   ),
                   pw.Container(
-                    padding:
-                        const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const pw.EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: pw.BoxDecoration(
                       color: _orange,
                       borderRadius: pw.BorderRadius.circular(8),
@@ -88,7 +90,13 @@ Future<void> partagerRecuAbonnement({
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
                 _blocInfo('RÉFÉRENCE', 'AB-${reference.toUpperCase()}'),
-                _blocInfo('DATE D’ÉMISSION', formatDate(abonnement.creeLe?.toIso8601String() ?? DateTime.now().toIso8601String())),
+                _blocInfo(
+                  'DATE D’ÉMISSION',
+                  formatDate(
+                    abonnement.creeLe?.toIso8601String() ??
+                        DateTime.now().toIso8601String(),
+                  ),
+                ),
                 _blocInfo('MATRICULE', membre.matricule),
               ],
             ),
@@ -123,8 +131,13 @@ Future<void> partagerRecuAbonnement({
                   ),
                   pw.SizedBox(height: 6),
                   pw.Text(
-                    textePdf('${membre.telephone}${membre.email == null ? '' : '  •  ${membre.email}'}'),
-                    style: const pw.TextStyle(fontSize: 10, color: PdfColor.fromInt(0x475569)),
+                    textePdf(
+                      '${membre.telephone}${membre.email == null ? '' : '  •  ${membre.email}'}',
+                    ),
+                    style: const pw.TextStyle(
+                      fontSize: 10,
+                      color: PdfColor.fromInt(0x475569),
+                    ),
                   ),
                 ],
               ),
@@ -149,10 +162,22 @@ Future<void> partagerRecuAbonnement({
               children: [
                 _ligneTableau('Formule', abonnement.planNom),
                 _ligneTableau('Durée', '${abonnement.dureeJours} jours'),
-                _ligneTableau('Date de début', formatDate(abonnement.dateDebut?.toIso8601String())),
-                _ligneTableau('Date de fin', formatDate(abonnement.dateFin?.toIso8601String())),
-                _ligneTableau('Mode de paiement', libelleModePaiement(abonnement.modePaiement)),
-                _ligneTableau('Statut', libelleStatutAbonnement(abonnement.statut)),
+                _ligneTableau(
+                  'Date de début',
+                  formatDate(abonnement.dateDebut?.toIso8601String()),
+                ),
+                _ligneTableau(
+                  'Date de fin',
+                  formatDate(abonnement.dateFin?.toIso8601String()),
+                ),
+                _ligneTableau(
+                  'Mode de paiement',
+                  libelleModePaiement(abonnement.modePaiement),
+                ),
+                _ligneTableau(
+                  'Statut',
+                  libelleStatutAbonnement(abonnement.statut),
+                ),
                 if (enregistrePar != null && enregistrePar.isNotEmpty)
                   _ligneTableau('Enregistré par', enregistrePar),
               ],
@@ -177,7 +202,7 @@ Future<void> partagerRecuAbonnement({
                     ),
                   ),
                   pw.Text(
-                    textePdf(formatFcfa(abonnement.montantPaye)),
+                    textePdf(formatMontant(abonnement.montantPaye)),
                     style: pw.TextStyle(
                       fontSize: 22,
                       fontWeight: pw.FontWeight.bold,
@@ -255,11 +280,19 @@ Future<void> partagerRecuAbonnement({
               children: [
                 pw.Text(
                   textePdf('GymFlow • Merci de votre confiance'),
-                  style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0x64748B)),
+                  style: const pw.TextStyle(
+                    fontSize: 8,
+                    color: PdfColor.fromInt(0x64748B),
+                  ),
                 ),
                 pw.Text(
-                  textePdf('Émis le ${formatDate(DateTime.now().toIso8601String())}'),
-                  style: const pw.TextStyle(fontSize: 8, color: PdfColor.fromInt(0x64748B)),
+                  textePdf(
+                    'Émis le ${formatDate(DateTime.now().toIso8601String())}',
+                  ),
+                  style: const pw.TextStyle(
+                    fontSize: 8,
+                    color: PdfColor.fromInt(0x64748B),
+                  ),
                 ),
               ],
             ),

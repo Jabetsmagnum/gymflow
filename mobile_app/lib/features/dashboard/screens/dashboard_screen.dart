@@ -64,7 +64,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 16),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.dashboard_outlined, color: AppColors.primaire),
+                leading: const Icon(
+                  Icons.dashboard_outlined,
+                  color: AppColors.primaire,
+                ),
                 title: const Text('Tableau de bord d’activité'),
                 subtitle: const Text('KPI, revenus et derniers passages'),
                 onTap: () => Navigator.of(contexte).pop('dashboard'),
@@ -72,9 +75,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (auth.estAdmin)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.description_outlined, color: AppColors.primaire),
+                  leading: const Icon(
+                    Icons.description_outlined,
+                    color: AppColors.primaire,
+                  ),
                   title: const Text('Rapport global complet'),
-                  subtitle: const Text('Annuaire des membres et synthèse financière'),
+                  subtitle: const Text(
+                    'Annuaire des membres et synthèse financière',
+                  ),
                   onTap: () => Navigator.of(contexte).pop('rapport'),
                 ),
             ],
@@ -88,7 +96,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() => _exportEnCours = true);
     try {
       if (choix == 'rapport') {
-        final rapport = await context.read<DashboardProvider>().chargerRapport();
+        final rapport = await context
+            .read<DashboardProvider>()
+            .chargerRapport();
         if (rapport == null) {
           if (mounted) {
             _afficherMessage(
@@ -189,7 +199,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           )
                         : const Icon(Icons.picture_as_pdf_outlined, size: 18),
                     label: Text(
-                      _exportEnCours ? 'Génération du PDF…' : 'Exporter le tableau de bord',
+                      _exportEnCours
+                          ? 'Génération du PDF…'
+                          : 'Exporter le tableau de bord',
                     ),
                   ),
                 ),
@@ -219,10 +231,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(
                 'TABLEAU DE BORD',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.primaire,
-                      letterSpacing: 1.6,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: AppColors.primaire,
+                  letterSpacing: 1.6,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -232,9 +244,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 4),
               Text(
                 dateFormatee,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.texteSecondaire,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: AppColors.texteSecondaire),
               ),
             ],
           ),
@@ -264,9 +275,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 6),
             Text(
               auth.utilisateur?.role.libelle ?? '',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.texteSecondaire,
-                  ),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: AppColors.texteSecondaire),
             ),
           ],
         ),
@@ -288,7 +298,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       children: [
         CarteKpi(
           libelle: 'Revenus du mois',
-          valeur: formatFcfa(kpis.revenusMois),
+          valeur: formatMontant(kpis.revenusMois),
           icone: Icons.payments_outlined,
           couleur: AppColors.primaire,
           detail:
@@ -347,9 +357,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Text(
                   '${pluriel(kpis.alertesExpiration, 'abonnement expire', 'abonnements expirent')} dans les 7 jours',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -359,7 +368,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.avertissement),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.avertissement,
+          ),
         ],
       ),
     );
@@ -397,7 +409,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       final libelle = evolution[group.x].libelle;
                       return BarTooltipItem(
-                        '$libelle\n${formatFcfa(rod.toY)}',
+                        '$libelle\n${formatMontant(rod.toY)}',
                         const TextStyle(
                           color: AppColors.texte,
                           fontSize: 12,
@@ -409,8 +421,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 titlesData: FlTitlesData(
                   show: true,
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -478,7 +494,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         gradient: const LinearGradient(
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
-                          colors: [AppColors.primaireSombre, AppColors.primaireClair],
+                          colors: [
+                            AppColors.primaireSombre,
+                            AppColors.primaireClair,
+                          ],
                         ),
                         backDrawRodData: BackgroundBarChartRodData(
                           show: true,
@@ -500,13 +519,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _carteRepartition(BuildContext context, Statistiques statistiques) {
     final repartition = statistiques.repartitionStatuts;
-    final total = repartition.fold<int>(0, (somme, element) => somme + element.total);
+    final total = repartition.fold<int>(
+      0,
+      (somme, element) => somme + element.total,
+    );
 
     Color couleur(String statut) => switch (statut) {
-          'ACTIF' => AppColors.succes,
-          'SUSPENDU' => AppColors.danger,
-          _ => AppColors.avertissement,
-        };
+      'ACTIF' => AppColors.succes,
+      'SUSPENDU' => AppColors.danger,
+      _ => AppColors.avertissement,
+    };
 
     return AppCarte(
       child: Column(
@@ -547,9 +569,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Text(
                           formatNombre(total),
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         Text(
                           'membres',
@@ -583,9 +604,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Expanded(
                             child: Text(
                               libelleStatutMembre(element.statut),
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: AppColors.texte,
-                                  ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.texte),
                             ),
                           ),
                           Text(
@@ -668,8 +688,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                       Text(
-                        formatFcfa(plan.revenus),
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        formatMontant(plan.revenus),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
                               color: AppColors.texte,
                               fontWeight: FontWeight.w700,
                             ),
@@ -686,7 +707,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             value: plan.total / maximum,
                             minHeight: 6,
                             backgroundColor: AppColors.surfaceHaute,
-                            color: index == 0 ? AppColors.primaire : AppColors.primaireSombre,
+                            color: index == 0
+                                ? AppColors.primaire
+                                : AppColors.primaireSombre,
                           ),
                         ),
                       ),
@@ -706,7 +729,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _carteDernieresEntrees(BuildContext context, Statistiques statistiques) {
+  Widget _carteDernieresEntrees(
+    BuildContext context,
+    Statistiques statistiques,
+  ) {
     return AppCarte(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -749,7 +775,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                           Text(
-                            passage.membreMatricule ?? passage.identifiantTente ?? '—',
+                            passage.membreMatricule ??
+                                passage.identifiantTente ??
+                                '—',
                             style: Theme.of(context).textTheme.labelSmall,
                           ),
                         ],
@@ -760,12 +788,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         BadgeStatut(
                           libelle: passage.autorise ? 'Autorisé' : 'Refusé',
-                          couleur: passage.autorise ? AppColors.succes : AppColors.danger,
+                          couleur: passage.autorise
+                              ? AppColors.succes
+                              : AppColors.danger,
                           petit: true,
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          formatHeure(passage.dateHeurePassage?.toIso8601String()),
+                          formatHeure(
+                            passage.dateHeurePassage?.toIso8601String(),
+                          ),
                           style: Theme.of(context).textTheme.labelSmall,
                         ),
                       ],

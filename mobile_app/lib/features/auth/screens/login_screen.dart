@@ -44,21 +44,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final auth = context.read<AuthProvider>();
-    await auth.connexion(
-      email: _email.text,
-      motDePasse: _motDePasse.text,
-    );
+    await auth.connexion(email: _email.text, motDePasse: _motDePasse.text);
     if (!mounted) return;
     if (auth.erreur != null) {
       setState(() => _afficherErreur = true);
     }
-  }
-
-  void _remplir(String email) {
-    setState(() {
-      _email.text = email;
-      _motDePasse.text = 'Passer@123';
-    });
   }
 
   @override
@@ -129,10 +119,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   Text(
                                     'Gestion & abonnements',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(color: AppColors.texteSecondaire),
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: AppColors.texteSecondaire,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -141,15 +131,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 40),
                           Text(
                             'Bon retour\nà la salle.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .displaySmall
+                            style: Theme.of(context).textTheme.displaySmall
                                 ?.copyWith(height: 1.08),
                           ),
                           const SizedBox(height: 10),
                           Text(
                             'Connectez-vous pour gérer les membres, les abonnements et les accès.',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
                                   color: AppColors.texteSecondaire,
                                   height: 1.5,
                                 ),
@@ -167,7 +156,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                           Text(
                             'Adresse email',
-                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
                                   color: AppColors.texteSecondaire,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -180,11 +170,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             textInputAction: TextInputAction.next,
                             decoration: const InputDecoration(
                               hintText: 'vous@salle.cm',
-                              prefixIcon: Icon(Icons.alternate_email_rounded, size: 20),
+                              prefixIcon: Icon(
+                                Icons.alternate_email_rounded,
+                                size: 20,
+                              ),
                             ),
                             validator: (valeur) {
                               final texte = valeur?.trim() ?? '';
-                              if (texte.isEmpty) return 'Saisissez votre adresse email.';
+                              if (texte.isEmpty) {
+                                return 'Saisissez votre adresse email.';
+                              }
                               if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                                   .hasMatch(texte)) {
                                 return 'Cette adresse email est invalide.';
@@ -195,7 +190,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 18),
                           Text(
                             'Mot de passe',
-                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
                                   color: AppColors.texteSecondaire,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -208,12 +204,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             onFieldSubmitted: (_) => _seConnecter(),
                             decoration: InputDecoration(
                               hintText: '••••••••',
-                              prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+                              prefixIcon: const Icon(
+                                Icons.lock_outline_rounded,
+                                size: 20,
+                              ),
                               suffixIcon: IconButton(
                                 tooltip: _obscur
                                     ? 'Afficher le mot de passe'
                                     : 'Masquer le mot de passe',
-                                onPressed: () => setState(() => _obscur = !_obscur),
+                                onPressed: () =>
+                                    setState(() => _obscur = !_obscur),
                                 icon: Icon(
                                   _obscur
                                       ? Icons.visibility_outlined
@@ -239,7 +239,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ? const SizedBox(
                                     width: 22,
                                     height: 22,
-                                    child: CircularProgressIndicator(strokeWidth: 2.4),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                    ),
                                   )
                                 : const Text('Se connecter'),
                           ),
@@ -248,55 +250,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: auth.enCours
                                 ? null
                                 : () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => const RegisterScreen(),
-                                      ),
+                                    MaterialPageRoute(
+                                      builder: (_) => const RegisterScreen(),
                                     ),
+                                  ),
                             child: const Text('Créer un compte membre'),
-                          ),
-                          const SizedBox(height: 30),
-                          Row(
-                            children: [
-                              const Expanded(child: Divider()),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
-                                child: Text(
-                                  'COMPTES DE DÉMONSTRATION',
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                              ),
-                              const Expanded(child: Divider()),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              _CompteDemo(
-                                libelle: 'Admin',
-                                email: 'admin@gymflow.cm',
-                                onTap: () => _remplir('admin@gymflow.cm'),
-                              ),
-                              _CompteDemo(
-                                libelle: 'Réception',
-                                email: 'reception@gymflow.cm',
-                                onTap: () => _remplir('reception@gymflow.cm'),
-                              ),
-                              _CompteDemo(
-                                libelle: 'Membre',
-                                email: 'membre@gymflow.cm',
-                                onTap: () => _remplir('membre@gymflow.cm'),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'Mot de passe commun : Passer@123',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: AppColors.texteDesactive,
-                                ),
                           ),
                         ],
                       ),
@@ -308,28 +266,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _CompteDemo extends StatelessWidget {
-  const _CompteDemo({
-    required this.libelle,
-    required this.email,
-    required this.onTap,
-  });
-
-  final String libelle;
-  final String email;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: const Icon(Icons.person_outline_rounded, size: 16),
-      label: Text(libelle),
-      onPressed: onTap,
-      tooltip: 'Utiliser $email',
     );
   }
 }

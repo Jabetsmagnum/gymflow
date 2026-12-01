@@ -106,7 +106,7 @@ CREATE INDEX idx_abonnements_date_fin ON abonnements (date_fin);
 CREATE INDEX idx_abonnements_cree_le ON abonnements (cree_le);
 
 COMMENT ON TABLE abonnements IS 'Historique des souscriptions et des paiements';
-COMMENT ON COLUMN abonnements.montant_paye IS 'Montant réellement encaissé en FCFA';
+COMMENT ON COLUMN abonnements.montant_paye IS 'Montant réellement encaissé en dollars (USD)';
 
 -- ---------------------------------------------------------------------
 -- 5. Journal des passages (contrôle d'accès)

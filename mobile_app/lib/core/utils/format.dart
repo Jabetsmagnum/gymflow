@@ -3,10 +3,10 @@ import 'package:intl/intl.dart';
 
 import '../theme/app_colors.dart';
 
-final NumberFormat _formatFcfa = NumberFormat.currency(
+final NumberFormat _formatMontant = NumberFormat.currency(
   locale: 'fr_FR',
-  symbol: 'FCFA',
-  decimalDigits: 0,
+  symbol: r'$',
+  decimalDigits: 2,
 );
 final NumberFormat _formatNombre = NumberFormat.decimalPattern('fr_FR');
 final DateFormat _formatDate = DateFormat('dd/MM/yyyy');
@@ -28,13 +28,32 @@ const List<String> _moisCourts = [
   'Déc',
 ];
 
-String formatFcfa(num? montant) => _formatFcfa.format(montant ?? 0);
+String formatMontant(num? montant) => _formatMontant.format(montant ?? 0);
+
+/// Convertit une saisie utilisateur (« 12,50 » ou « 12.50 ») en montant.
+double? lireMontantSaisie(String? texte) {
+  final valeur = (texte ?? '')
+      .trim()
+      .replaceAll(' ', '')
+      .replaceAll('\u202f', '')
+      .replaceAll(',', '.');
+  return double.tryParse(valeur);
+}
+
+/// Prépare un montant pour un champ de saisie, sans séparateur de milliers.
+String montantPourSaisie(num? montant) {
+  final valeur = (montant ?? 0).toDouble();
+  final texte = valeur.toStringAsFixed(2);
+  if (texte.endsWith('.00')) return texte.substring(0, texte.length - 3);
+  if (texte.endsWith('0')) return texte.substring(0, texte.length - 1);
+  return texte;
+}
 
 String formatMontantCompact(num? montant) {
   final valeur = (montant ?? 0).toDouble();
-  if (valeur >= 1000000) return '${(valeur / 1000000).toStringAsFixed(1)} M';
-  if (valeur >= 1000) return '${(valeur / 1000).toStringAsFixed(0)} k';
-  return valeur.toStringAsFixed(0);
+  if (valeur >= 1000000) return '${_formatNombre.format(valeur / 1000000)} M';
+  if (valeur >= 1000) return '${_formatNombre.format(valeur / 1000)} k';
+  return _formatNombre.format(valeur);
 }
 
 String formatNombre(num? nombre) => _formatNombre.format(nombre ?? 0);
@@ -57,7 +76,8 @@ String formatHeure(String? iso) {
   return date == null ? '—' : _formatHeure.format(date);
 }
 
-String formatDateObjet(DateTime? date) => date == null ? '—' : _formatDate.format(date);
+String formatDateObjet(DateTime? date) =>
+    date == null ? '—' : _formatDate.format(date);
 
 String moisCourt(String mois) {
   final parties = mois.split('-');
@@ -76,7 +96,9 @@ String initiales(String nomComplet) {
   if (mots.isEmpty) return '?';
   if (mots.length == 1) {
     final mot = mots.first;
-    return mot.length >= 2 ? mot.substring(0, 2).toUpperCase() : mot.toUpperCase();
+    return mot.length >= 2
+        ? mot.substring(0, 2).toUpperCase()
+        : mot.toUpperCase();
   }
   return '${mots.first[0]}${mots.last[0]}'.toUpperCase();
 }
@@ -97,32 +119,32 @@ Color couleurJoursRestants(int? jours) {
 }
 
 String libelleModePaiement(String? mode) => switch (mode) {
-      'ESPECES' => 'Espèces',
-      'MOBILE_MONEY' => 'Mobile Money',
-      'CARTE' => 'Carte bancaire',
-      _ => mode ?? '—',
-    };
+  'ESPECES' => 'Espèces',
+  'MOBILE_MONEY' => 'Mobile Money',
+  'CARTE' => 'Carte bancaire',
+  _ => mode ?? '—',
+};
 
 String libelleStatutAbonnement(String? statut) => switch (statut) {
-      'EN_COURS' => 'En cours',
-      'EXPIRE' => 'Expiré',
-      'ANNULE' => 'Annulé',
-      _ => statut ?? '—',
-    };
+  'EN_COURS' => 'En cours',
+  'EXPIRE' => 'Expiré',
+  'ANNULE' => 'Annulé',
+  _ => statut ?? '—',
+};
 
 String libelleStatutMembre(String? statut) => switch (statut) {
-      'ACTIF' => 'Actif',
-      'EXPIRE' => 'Expiré',
-      'SUSPENDU' => 'Suspendu',
-      _ => statut ?? '—',
-    };
+  'ACTIF' => 'Actif',
+  'EXPIRE' => 'Expiré',
+  'SUSPENDU' => 'Suspendu',
+  _ => statut ?? '—',
+};
 
 String libelleRole(String? role) => switch (role) {
-      'ADMIN' => 'Administrateur',
-      'RECEPTIONNISTE' => 'Réceptionniste',
-      'MEMBRE' => 'Membre',
-      _ => role ?? '—',
-    };
+  'ADMIN' => 'Administrateur',
+  'RECEPTIONNISTE' => 'Réceptionniste',
+  'MEMBRE' => 'Membre',
+  _ => role ?? '—',
+};
 
 String pluriel(int nombre, String singulier, [String? plurielMot]) {
   final mot = nombre > 1 ? (plurielMot ?? '${singulier}s') : singulier;

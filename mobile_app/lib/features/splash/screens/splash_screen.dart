@@ -1,38 +1,10 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Écran d'attente pendant la restauration de session et le réveil du serveur.
-class SplashScreen extends StatefulWidget {
+/// Écran d'attente pendant la restauration de la session.
+class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
-
-  @override
-  State<SplashScreen> createState() => _SplashScreenState();
-}
-
-class _SplashScreenState extends State<SplashScreen> {
-  Timer? _minuteur;
-  String _message = 'Préparation de votre espace…';
-
-  @override
-  void initState() {
-    super.initState();
-    _minuteur = Timer(const Duration(seconds: 4), () {
-      if (!mounted) return;
-      setState(() {
-        _message =
-            'Réveil du serveur en cours. La première connexion peut prendre jusqu’à 60 secondes.';
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    _minuteur?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,17 +53,17 @@ class _SplashScreenState extends State<SplashScreen> {
                     Text(
                       'GYMFLOW',
                       style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                            letterSpacing: 4,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        letterSpacing: 4,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Votre salle, sous contrôle.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.texteSecondaire,
-                            letterSpacing: 0.4,
-                          ),
+                        color: AppColors.texteSecondaire,
+                        letterSpacing: 0.4,
+                      ),
                     ),
                     const SizedBox(height: 48),
                     const SizedBox(
@@ -100,12 +72,12 @@ class _SplashScreenState extends State<SplashScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      _message,
+                      'Préparation de votre espace…',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.texteDesactive,
-                            height: 1.5,
-                          ),
+                        color: AppColors.texteDesactive,
+                        height: 1.5,
+                      ),
                     ),
                   ],
                 ),

@@ -15,7 +15,7 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 3. [Prérequis](#prérequis)
 4. [Installation de la base de données](#installation-de-la-base-de-données)
 5. [Lancement de l'API](#lancement-de-lapi)
-6. [Comptes de démonstration](#comptes-de-démonstration)
+6. [Compte administrateur initial](#compte-administrateur-initial)
 7. [Documentation de l'API](#documentation-de-lapi)
 8. [Tests automatisés](#tests-automatisés)
 9. [Application mobile Flutter](#application-mobile-flutter)
@@ -41,6 +41,7 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 - Historique des passages filtrable par statut et par membre
 - Alertes d'expiration : abonnements proches de l'échéance et abonnements expirés
 - Gestion des comptes utilisateurs (ADMIN uniquement)
+- Montants exprimés en dollars américains (`USD`), avec centimes
 
 ### Espace personnel (MEMBRE)
 
@@ -71,7 +72,8 @@ gymflow/
 │   │   └── requests.http        # Collection REST Client
 │   ├── database/
 │   │   ├── schema.sql           # Tables, index, contraintes, triggers
-│   │   └── seed.sql             # Données de démonstration
+│   │   ├── seed.sql             # Compte administrateur initial uniquement
+│   │   └── appliquer-sql.js     # Application d'un script SQL (local ou Render)
 │   ├── src/
 │   │   ├── config/              # Environnement et pool PostgreSQL
 │   │   ├── controllers/         # Couche HTTP
@@ -122,7 +124,7 @@ Ou depuis `psql` :
 CREATE DATABASE gymflow;
 ```
 
-### 2. Appliquer le schéma et les données de démonstration
+### 2. Appliquer le schéma et créer le compte administrateur initial
 
 ```bash
 cd backend
@@ -131,13 +133,9 @@ psql -U postgres -d gymflow -f database/seed.sql
 ```
 
 Le script `schema.sql` est réexécutable : il supprime les tables existantes avant de les recréer.
-Le script `seed.sql` réinitialise les données et recharge :
+Le script `seed.sql` réinitialise les données métier et crée uniquement le compte administrateur initial. Aucune formule, aucun membre, aucun abonnement et aucun passage ne sont chargés : les données réelles sont saisies depuis l'application.
 
-- 4 comptes utilisateurs
-- 4 formules d'abonnement
-- 18 membres avec des situations variées
-- 33 abonnements (en cours et expirés)
-- 34 passages journalisés
+> Le mot de passe initial est `Passer@123`. Après la première connexion, créez votre propre compte administrateur via **Plus > Comptes utilisateurs**, puis désactivez le compte initial.
 
 ---
 
@@ -193,16 +191,20 @@ Réponse attendue :
 
 ---
 
-## Comptes de démonstration
+## Compte administrateur initial
 
-Mot de passe commun : **`Passer@123`**
+Le seed crée un seul compte, destiné à la première connexion :
 
-| Rôle | Email |
-|---|---|
-| ADMIN | `admin@gymflow.cm` |
-| RECEPTIONNISTE | `reception@gymflow.cm` |
-| RECEPTIONNISTE | `reception2@gymflow.cm` |
-| MEMBRE (Alain Fokou) | `membre@gymflow.cm` |
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| ADMIN | `admin@gymflow.cm` | `Passer@123` |
+
+Ce compte est un point d'entrée technique, pas un compte de démonstration. Après la première connexion :
+
+1. ouvrez **Plus > Comptes utilisateurs** ;
+2. créez votre compte administrateur personnel ;
+3. déconnectez-vous, reconnectez-vous avec le nouveau compte ;
+4. désactivez le compte `admin@gymflow.cm`.
 
 L'inscription publique (`POST /auth/register`) crée uniquement des comptes `MEMBRE`.
 Les comptes du personnel sont créés par un administrateur via `/api/v1/utilisateurs`.
@@ -357,7 +359,7 @@ Codes HTTP utilisés : `200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`, `
 
 ## Tests automatisés
 
-La suite couvre l'ensemble des routes, les rôles, les validations, les calculs de dates, le contrôle d'accès et les contraintes d'intégrité. Le serveur doit être démarré et la base seedée au préalable.
+La suite couvre l'ensemble des routes, les rôles, les validations, les calculs de dates, le contrôle d'accès et les contraintes d'intégrité. Le serveur doit être démarré et la base initialisée avec `schema.sql` puis `seed.sql` (compte administrateur). La suite crée elle-même ses comptes `RECEPTIONNISTE` et `MEMBRE`, ses formules, ses membres et ses abonnements, puis les nettoie : elle ne dépend d'aucune donnée métier préchargée.
 
 ```bash
 cd backend
@@ -424,7 +426,7 @@ L'APK est généré dans :
 mobile_app/build/app/outputs/flutter-apk/app-release.apk
 ```
 
-> L'APK de démonstration est signé avec la clé de debug Android afin de pouvoir être installé directement. Pour une publication sur le Play Store, configurez un keystore de release dans `android/app/build.gradle.kts`.
+> L'APK de distribution est signé avec la clé de debug Android afin de pouvoir être installé directement. Pour une publication sur le Play Store, configurez un keystore de release dans `android/app/build.gradle.kts`.
 >
 > L'APK déjà compilé dans `build/` cible l'émulateur (`10.0.2.2`). Pour un appareil physique ou une API Render, relancez la commande avec votre propre `API_BASE_URL`.
 
@@ -465,11 +467,14 @@ Le fichier `render.yaml` décrit :
 2. Sur Render : **New > Blueprint**, sélectionner le dépôt.
 3. Render crée le service et la base, puis injecte `DATABASE_URL`.
 4. `JWT_SECRET` est généré automatiquement.
-5. Après le premier déploiement, copiez l'**External Database URL** depuis le tableau de bord Render, puis appliquez le schéma et le seed depuis votre machine :
+5. Après le premier déploiement, copiez l'**External Database URL** depuis le tableau de bord Render, puis appliquez le schéma et le seed (compte administrateur initial) depuis votre machine. L'utilitaire fourni ne nécessite aucun client PostgreSQL :
 
-```bash
-psql "$DATABASE_URL" -f backend/database/schema.sql
-psql "$DATABASE_URL" -f backend/database/seed.sql
+```powershell
+cd backend
+$env:DATABASE_URL = "postgresql://...render.com/gymflow"
+$env:DB_SSL = "true"
+npm.cmd run db:schema
+npm.cmd run db:seed
 ```
 
 6. Vérifier `https://<service>.onrender.com/sante`.
@@ -481,6 +486,30 @@ flutter build apk --release --dart-define=API_BASE_URL=https://<service>.onrende
 ```
 
 Le plan gratuit Render met le service en veille après inactivité. L'application mobile utilise un délai de 60 secondes pour absorber le réveil.
+
+### Mettre à jour un service existant
+
+**API** : si le service Render est relié au dépôt GitHub, un simple push déclenche le redéploiement.
+
+```powershell
+cd C:\Users\gjabe\gymflow
+git add .
+git commit -m "Version finale : comptes de démonstration retirés, devise USD"
+git push origin main
+```
+
+Sinon, dans le tableau de bord Render : service `gymflow-api-vitg` > **Manual Deploy** > **Deploy latest commit**. Vérifiez ensuite `https://gymflow-api-vitg.onrender.com/sante`.
+
+**Base de données** : le seed est destructif et remet la base à zéro (compte administrateur initial uniquement).
+
+```powershell
+cd C:\Users\gjabe\gymflow\backend
+$env:DATABASE_URL = "<External Database URL>"
+$env:DB_SSL = "true"
+npm.cmd run db:seed
+```
+
+L'**External Database URL** se trouve dans Render : base PostgreSQL > **Connect** > **External Database URL**. Pour recréer aussi les tables, exécutez `npm.cmd run db:schema` avant `npm.cmd run db:seed`.
 
 ---
 

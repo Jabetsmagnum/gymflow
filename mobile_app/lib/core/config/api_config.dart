@@ -16,5 +16,5 @@ class ApiConfig {
   static const Duration timeout = Duration(seconds: 60);
 
   static const String nomApplication = 'GymFlow';
-  static const String devise = 'FCFA';
+  static const String devise = 'USD';
 }

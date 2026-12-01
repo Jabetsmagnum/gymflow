@@ -10,6 +10,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "db:schema": "node database/appliquer-sql.js schema",
+    "db:seed": "node database/appliquer-sql.js seed",
     "test:api": "node api-test/test-api.js"
   },
   "keywords": [

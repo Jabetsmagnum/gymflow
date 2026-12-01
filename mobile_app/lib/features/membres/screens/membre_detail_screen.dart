@@ -55,7 +55,10 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
     );
   }
 
-  Future<void> _ouvrirSouscription(Membre membre, {Abonnement? renouvellement}) async {
+  Future<void> _ouvrirSouscription(
+    Membre membre, {
+    Abonnement? renouvellement,
+  }) async {
     final abonnement = await Navigator.of(context).push<Abonnement>(
       MaterialPageRoute(
         builder: (_) => AbonnementFormScreen(
@@ -69,7 +72,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
     await context.read<MembresProvider>().chargerDetail(membre.id);
     if (!mounted) return;
 
-    final membreAJour = context.read<MembresProvider>().membreSelectionne ?? membre;
+    final membreAJour =
+        context.read<MembresProvider>().membreSelectionne ?? membre;
     final auth = context.read<AuthProvider>();
     if (auth.membre?.id == membreAJour.id) {
       auth.mettreAJourMembre(membreAJour);
@@ -106,7 +110,9 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
     final confirme = await showDialog<bool>(
       context: context,
       builder: (contexte) => AlertDialog(
-        title: Text(suspension ? 'Suspendre ce membre ?' : 'Réactiver ce membre ?'),
+        title: Text(
+          suspension ? 'Suspendre ce membre ?' : 'Réactiver ce membre ?',
+        ),
         content: Text(
           suspension
               ? 'L’accès à la salle sera immédiatement bloqué. L’abonnement reste enregistré.'
@@ -128,9 +134,9 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
     if (confirme != true || !mounted) return;
     setState(() => _actionEnCours = true);
     final succes = await context.read<MembresProvider>().changerStatut(
-          membre.id,
-          suspension ? 'SUSPENDU' : 'ACTIF',
-        );
+      membre.id,
+      suspension ? 'SUSPENDU' : 'ACTIF',
+    );
     if (!mounted) return;
     setState(() => _actionEnCours = false);
 
@@ -255,10 +261,7 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
             ),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: _contenu(context, provider, membre),
-      ),
+      body: SafeArea(top: false, child: _contenu(context, provider, membre)),
     );
   }
 
@@ -368,10 +371,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                 child: _CarteAbonnementHistorique(
                   abonnement: abonnement,
                   onRecu: () => _partagerRecu(membre, abonnement),
-                  onRenouveler: () => _ouvrirSouscription(
-                    membre,
-                    renouvellement: abonnement,
-                  ),
+                  onRenouveler: () =>
+                      _ouvrirSouscription(membre, renouvellement: abonnement),
                 ),
               ),
             ),
@@ -400,10 +401,11 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                           width: 34,
                           height: 34,
                           decoration: BoxDecoration(
-                            color: (passage.autorise
-                                    ? AppColors.succes
-                                    : AppColors.danger)
-                                .withValues(alpha: 0.13),
+                            color:
+                                (passage.autorise
+                                        ? AppColors.succes
+                                        : AppColors.danger)
+                                    .withValues(alpha: 0.13),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
@@ -422,7 +424,9 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                passage.autorise ? 'Accès autorisé' : 'Accès refusé',
+                                passage.autorise
+                                    ? 'Accès autorisé'
+                                    : 'Accès refusé',
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               Text(
@@ -485,16 +489,16 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                   children: [
                     Text(
                       membre.nomComplet,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontSize: 21,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontSize: 21),
                     ),
                     const SizedBox(height: 5),
                     Row(
                       children: [
                         Text(
                           membre.matricule,
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
                                 color: AppColors.texteSecondaire,
                                 letterSpacing: 0.6,
                               ),
@@ -581,9 +585,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
           Expanded(
             child: Text(
               texte,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.texte,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: AppColors.texte),
             ),
           ),
           if (onTap != null)
@@ -621,9 +624,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                 Expanded(
                   child: Text(
                     'Aucun abonnement actif',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -638,10 +640,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
               libelle: 'Souscrire un abonnement',
               icone: Icons.add_card_rounded,
               compact: true,
-              onPressed: () => _ouvrirSouscription(
-                membre,
-                renouvellement: renouvelable,
-              ),
+              onPressed: () =>
+                  _ouvrirSouscription(membre, renouvellement: renouvelable),
             ),
           ],
         ),
@@ -660,9 +660,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
               Expanded(
                 child: Text(
                   'Abonnement en cours',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               BadgeStatut.abonnement(actif.statut, petit: true),
@@ -678,9 +677,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                   children: [
                     Text(
                       actif.planNom,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontSize: 22,
-                          ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontSize: 22),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -695,10 +693,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                 children: [
                   Text(
                     '$jours',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: couleur,
-                          fontWeight: FontWeight.w800,
-                        ),
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(color: couleur, fontWeight: FontWeight.w800),
                   ),
                   Text(
                     jours <= 1 ? 'jour restant' : 'jours restants',
@@ -726,10 +722,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                   libelle: 'Renouveler',
                   icone: Icons.autorenew_rounded,
                   compact: true,
-                  onPressed: () => _ouvrirSouscription(
-                    membre,
-                    renouvellement: renouvelable,
-                  ),
+                  onPressed: () =>
+                      _ouvrirSouscription(membre, renouvellement: renouvelable),
                 ),
               ),
               const SizedBox(width: 10),
@@ -795,9 +789,8 @@ class _CarteAbonnementHistorique extends StatelessWidget {
               Expanded(
                 child: Text(
                   abonnement.planNom,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               BadgeStatut.abonnement(abonnement.statut, petit: true),
@@ -805,10 +798,9 @@ class _CarteAbonnementHistorique extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${formatDate(abonnement.dateDebut?.toIso8601String())} → ${formatDate(abonnement.dateFin?.toIso8601String())}  •  ${formatFcfa(abonnement.montantPaye)}',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.texteSecondaire,
-                ),
+            '${formatDate(abonnement.dateDebut?.toIso8601String())} → ${formatDate(abonnement.dateFin?.toIso8601String())}  •  ${formatMontant(abonnement.montantPaye)}',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.texteSecondaire),
           ),
           const SizedBox(height: 4),
           Text(

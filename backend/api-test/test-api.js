@@ -3,7 +3,9 @@
  * =====================================================================
  * GYMFLOW - Tests automatisés de l'API REST
  * ---------------------------------------------------------------------
- * Prérequis : le serveur doit être démarré et la base seedée.
+ * Prérequis : le serveur doit être démarré et la base initialisée avec
+ * seed.sql (compte administrateur uniquement).
+ * La suite crée elle-même ses comptes, formules, membres et abonnements.
  *   npm run test:api
  *   API_URL=https://mon-api.onrender.com/api/v1 npm run test:api
  * =====================================================================
@@ -98,6 +100,13 @@ const contexte = {
   admin: null,
   reception: null,
   membre: null,
+  compteReception: null,
+  compteMembre: null,
+  planEspace: null,
+  membreEspace: null,
+  membreExpire: null,
+  membreSuspendu: null,
+  membreSansAbonnement: null,
   nouveauMembre: null,
   planTest: null,
   abonnementTest: null,
@@ -140,15 +149,127 @@ async function executerTests() {
   // -------------------------------------------------------------------
   section('1. Authentification et contrôle des rôles');
   // -------------------------------------------------------------------
-  contexte.admin = await connexion('admin@gymflow.cm', 'Passer@123', 'ADMIN');
-  contexte.reception = await connexion('reception@gymflow.cm', 'Passer@123', 'RECEPTIONNISTE');
-  contexte.membre = await connexion('membre@gymflow.cm', 'Passer@123', 'MEMBRE');
+  const suffixe = Date.now();
+  const emailReception = `reception.${suffixe}@gymflow.test`;
+  const emailMembre = `membre.${suffixe}@gymflow.test`;
 
-  if (!contexte.admin?.token || !contexte.reception?.token || !contexte.membre?.token) {
+  contexte.admin = await connexion('admin@gymflow.cm', 'Passer@123', 'ADMIN');
+  if (!contexte.admin?.token) {
     throw new Error(
-      'Connexion impossible avec les comptes de démonstration. Vérifiez que seed.sql a bien été exécuté.',
+      'Connexion administrateur impossible. Vérifiez que seed.sql a été exécuté et que le compte admin existe.',
     );
   }
+
+  // Comptes de test créés par l'ADMIN : la suite ne dépend d'aucune donnée métier du seed.
+  const creationReception = await api('POST', '/utilisateurs', {
+    token: contexte.admin.token,
+    corps: {
+      nomComplet: 'Réception Test',
+      email: emailReception,
+      motDePasse: 'Reception@123',
+      role: 'RECEPTIONNISTE',
+    },
+    statutAttendu: 201,
+  });
+  contexte.compteReception = creationReception.donnees?.donnees || null;
+  contexte.reception = await connexion(emailReception, 'Reception@123', 'RECEPTIONNISTE');
+
+  if (!contexte.reception?.token) {
+    throw new Error('Connexion impossible avec le compte RECEPTIONNISTE de test.');
+  }
+
+  const creationCompteMembre = await api('POST', '/utilisateurs', {
+    token: contexte.admin.token,
+    corps: {
+      nomComplet: 'Membre Test',
+      email: emailMembre,
+      motDePasse: 'Membre@123',
+      role: 'MEMBRE',
+    },
+    statutAttendu: 201,
+  });
+  contexte.compteMembre = creationCompteMembre.donnees?.donnees || null;
+  contexte.membre = await connexion(emailMembre, 'Membre@123', 'MEMBRE');
+
+  if (!contexte.membre?.token) {
+    throw new Error('Connexion impossible avec le compte MEMBRE de test.');
+  }
+
+  // Fixtures métier utilisées par les scénarios de contrôle d'accès.
+  const creationPlanEspace = await api('POST', '/plans', {
+    token: contexte.admin.token,
+    corps: {
+      nom: `Formule Espace ${suffixe}`,
+      description: 'Formule créée par la suite de tests.',
+      dureeJours: 30,
+      prix: 20,
+      accesIllimite: true,
+    },
+    statutAttendu: 201,
+  });
+  contexte.planEspace = creationPlanEspace.donnees?.donnees || null;
+
+  const creerFiche = async (nom, prenom, email, telephone) => {
+    const reponse = await api('POST', '/membres', {
+      token: contexte.reception.token,
+      corps: { nom, prenom, telephone, email },
+      statutAttendu: 201,
+    });
+    return reponse.donnees?.donnees?.membre || null;
+  };
+
+  const baseTelephone = `69${String(suffixe).slice(-7)}`;
+  contexte.membreEspace = await creerFiche(
+    'Espace',
+    'Membre',
+    emailMembre,
+    `${baseTelephone}0`,
+  );
+  contexte.membreExpire = await creerFiche(
+    'Expiré',
+    'Membre',
+    `expire.${suffixe}@gymflow.test`,
+    `${baseTelephone}1`,
+  );
+  contexte.membreSuspendu = await creerFiche(
+    'Suspendu',
+    'Membre',
+    `suspendu.${suffixe}@gymflow.test`,
+    `${baseTelephone}2`,
+  );
+  contexte.membreSansAbonnement = await creerFiche(
+    'Sans',
+    'Abonnement',
+    `sans-abonnement.${suffixe}@gymflow.test`,
+    `${baseTelephone}3`,
+  );
+
+  await api('POST', '/abonnements', {
+    token: contexte.reception.token,
+    corps: {
+      membreId: contexte.membreEspace?.id,
+      planId: contexte.planEspace?.id,
+      modePaiement: 'ESPECES',
+    },
+    statutAttendu: 201,
+  });
+
+  await api('POST', '/abonnements', {
+    token: contexte.reception.token,
+    corps: {
+      membreId: contexte.membreExpire?.id,
+      planId: contexte.planEspace?.id,
+      modePaiement: 'ESPECES',
+      dateDebut: ajouterJours(aujourdhui(), -60),
+    },
+    statutAttendu: 201,
+  });
+
+  await api('PATCH', `/membres/${contexte.membreSuspendu?.id}/statut`, {
+    token: contexte.reception.token,
+    corps: { statut: 'SUSPENDU' },
+    statutAttendu: 200,
+  });
 
   const mauvaisMotDePasse = await api('POST', '/auth/login', {
     corps: { email: 'admin@gymflow.cm', motDePasse: 'mauvais-secret' },
@@ -229,8 +350,8 @@ async function executerTests() {
     statutAttendu: 200,
   });
   const listePlans = plans.donnees?.donnees || [];
-  verifier(Array.isArray(listePlans) && listePlans.length >= 4, 'Les formules seedées sont listées');
-  const planMensuel = listePlans.find((plan) => plan.nom === 'Mensuel Standard');
+  verifier(Array.isArray(listePlans) && listePlans.length >= 1, 'Les formules existantes sont listées');
+  const planMensuel = contexte.planEspace;
 
   const creationPlanInterdite = await api('POST', '/plans', {
     token: contexte.reception.token,
@@ -261,25 +382,25 @@ async function executerTests() {
       nom: nomPlan,
       description: 'Formule créée par le script de test automatisé.',
       dureeJours: 30,
-      prix: 12500,
+      prix: 25.5,
       accesIllimite: true,
     },
     statutAttendu: 201,
   });
   contexte.planTest = creationPlan.donnees?.donnees || null;
   verifier(
-    creationPlan.statut === 201 && contexte.planTest?.prix === 12500,
+    creationPlan.statut === 201 && contexte.planTest?.prix === 25.5,
     'ADMIN crée une formule (201)',
     JSON.stringify(creationPlan.donnees),
   );
 
   const modificationPlan = await api('PUT', `/plans/${contexte.planTest?.id}`, {
     token: contexte.admin.token,
-    corps: { prix: 13000 },
+    corps: { prix: 30.75 },
     statutAttendu: 200,
   });
   verifier(
-    modificationPlan.donnees?.donnees?.prix === 13000,
+    modificationPlan.donnees?.donnees?.prix === 30.75,
     'ADMIN modifie le prix de la formule',
   );
 
@@ -413,7 +534,7 @@ async function executerTests() {
       membreId: contexte.nouveauMembre?.id,
       planId: contexte.planTest?.id,
       modePaiement: 'MOBILE_MONEY',
-      montantPaye: 13000,
+      montantPaye: 30.75,
     },
     statutAttendu: 201,
   });
@@ -435,7 +556,7 @@ async function executerTests() {
     "L'abonnement est enregistré avec le statut EN_COURS",
   );
   verifier(
-    contexte.abonnementTest?.montantPaye === 13000,
+    contexte.abonnementTest?.montantPaye === 30.75,
     'Le montant réellement payé est conservé',
   );
 
@@ -467,7 +588,7 @@ async function executerTests() {
     `/abonnements/${contexte.abonnementTest?.id}/renouveler`,
     {
       token: contexte.reception.token,
-      corps: { planId: contexte.planTest?.id, modePaiement: 'ESPECES', montantPaye: 13000 },
+      corps: { planId: contexte.planTest?.id, modePaiement: 'ESPECES', montantPaye: 30.75 },
       statutAttendu: 201,
     },
   );
@@ -540,7 +661,7 @@ async function executerTests() {
 
   const accesExpire = await api('POST', '/acces/verifier', {
     token: contexte.reception.token,
-    corps: { matricule: 'GYM-2026-006' },
+    corps: { matricule: contexte.membreExpire?.matricule },
     statutAttendu: 200,
   });
   verifier(
@@ -552,7 +673,7 @@ async function executerTests() {
 
   const accesSuspendu = await api('POST', '/acces/verifier', {
     token: contexte.reception.token,
-    corps: { matricule: 'GYM-2026-011' },
+    corps: { matricule: contexte.membreSuspendu?.matricule },
     statutAttendu: 200,
   });
   verifier(
@@ -563,7 +684,7 @@ async function executerTests() {
 
   const accesSansAbonnement = await api('POST', '/acces/verifier', {
     token: contexte.reception.token,
-    corps: { matricule: 'GYM-2026-013' },
+    corps: { matricule: contexte.membreSansAbonnement?.matricule },
     statutAttendu: 200,
   });
   verifier(
@@ -651,7 +772,7 @@ async function executerTests() {
   const donneesStats = stats.donnees?.donnees;
   verifier(
     typeof donneesStats?.kpis?.revenusMois === 'number' &&
-      donneesStats?.kpis?.membresTotal >= 18,
+      donneesStats?.kpis?.membresTotal >= 1,
     'Les KPI financiers et le nombre de membres sont calculés',
     JSON.stringify(donneesStats?.kpis),
   );
@@ -692,7 +813,7 @@ async function executerTests() {
     statutAttendu: 200,
   });
   verifier(
-    espace.donnees?.donnees?.membre?.matricule === 'GYM-2026-001',
+    espace.donnees?.donnees?.membre?.matricule === contexte.membreEspace?.matricule,
     'Le membre accède uniquement à sa propre fiche',
     JSON.stringify(espace.donnees?.donnees?.membre?.matricule),
   );
@@ -717,7 +838,7 @@ async function executerTests() {
 
   const verificationMembre = await api('POST', '/acces/verifier', {
     token: contexte.membre.token,
-    corps: { matricule: 'GYM-2026-001' },
+    corps: { matricule: contexte.membreEspace?.matricule },
     statutAttendu: 403,
   });
   verifier(
@@ -833,43 +954,83 @@ async function executerTests() {
   contexte.planTest = null;
 
   // -------------------------------------------------------------------
-  section('11. Nettoyage des comptes de test');
+  section('11. Nettoyage des données de test');
   // -------------------------------------------------------------------
-  if (contexte.utilisateurTest) {
-    await api('DELETE', `/utilisateurs/${contexte.utilisateurTest.id}`, {
+  for (const membre of [
+    contexte.membreEspace,
+    contexte.membreExpire,
+    contexte.membreSuspendu,
+    contexte.membreSansAbonnement,
+  ]) {
+    if (membre?.id) {
+      await api('DELETE', `/membres/${membre.id}`, {
+        token: contexte.admin.token,
+        statutAttendu: 200,
+      });
+    }
+  }
+  if (contexte.planEspace?.id) {
+    await api('DELETE', `/plans/${contexte.planEspace.id}`, {
       token: contexte.admin.token,
       statutAttendu: 200,
     });
   }
-  if (contexte.inscriptionTest) {
-    await api('DELETE', `/utilisateurs/${contexte.inscriptionTest.id}`, {
-      token: contexte.admin.token,
-      statutAttendu: 200,
-    });
+  for (const compte of [
+    contexte.utilisateurTest,
+    contexte.inscriptionTest,
+    contexte.compteMembre,
+    contexte.compteReception,
+  ]) {
+    if (compte?.id) {
+      await api('DELETE', `/utilisateurs/${compte.id}`, {
+        token: contexte.admin.token,
+        statutAttendu: 200,
+      });
+    }
   }
-  verifier(true, 'Les comptes de test ont été désactivés');
+
+  // Évite que le nettoyage de secours rejoue des suppressions déjà effectuées.
+  contexte.membreEspace = null;
+  contexte.membreExpire = null;
+  contexte.membreSuspendu = null;
+  contexte.membreSansAbonnement = null;
+  contexte.planEspace = null;
+  contexte.utilisateurTest = null;
+  contexte.inscriptionTest = null;
+  contexte.compteMembre = null;
+  contexte.compteReception = null;
+
+  verifier(true, 'Les données de test ont été nettoyées');
 }
 
 async function nettoyageSecours() {
   if (!contexte.admin?.token) return;
   try {
-    if (contexte.nouveauMembre?.id) {
-      await api('DELETE', `/membres/${contexte.nouveauMembre.id}`, {
-        token: contexte.admin.token,
-      });
+    for (const membre of [
+      contexte.nouveauMembre,
+      contexte.membreEspace,
+      contexte.membreExpire,
+      contexte.membreSuspendu,
+      contexte.membreSansAbonnement,
+    ]) {
+      if (membre?.id) {
+        await api('DELETE', `/membres/${membre.id}`, { token: contexte.admin.token });
+      }
     }
-    if (contexte.planTest?.id) {
-      await api('DELETE', `/plans/${contexte.planTest.id}`, { token: contexte.admin.token });
+    for (const plan of [contexte.planTest, contexte.planEspace]) {
+      if (plan?.id) {
+        await api('DELETE', `/plans/${plan.id}`, { token: contexte.admin.token });
+      }
     }
-    if (contexte.utilisateurTest?.id) {
-      await api('DELETE', `/utilisateurs/${contexte.utilisateurTest.id}`, {
-        token: contexte.admin.token,
-      });
-    }
-    if (contexte.inscriptionTest?.id) {
-      await api('DELETE', `/utilisateurs/${contexte.inscriptionTest.id}`, {
-        token: contexte.admin.token,
-      });
+    for (const compte of [
+      contexte.utilisateurTest,
+      contexte.inscriptionTest,
+      contexte.compteMembre,
+      contexte.compteReception,
+    ]) {
+      if (compte?.id) {
+        await api('DELETE', `/utilisateurs/${compte.id}`, { token: contexte.admin.token });
+      }
     }
   } catch {
     // Nettoyage best-effort : on ne masque pas le résultat des tests
