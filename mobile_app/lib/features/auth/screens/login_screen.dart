@@ -244,14 +244,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                   )
                                 : const Text('Se connecter'),
                           ),
-                          const SizedBox(height: 14),
-                          Text(
-                            'Application réservée à la gestion de la salle. '
-                            'Le compte administrateur est créé au premier lancement.',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(height: 1.5),
-                          ),
                         ],
                       ),
                     ),
