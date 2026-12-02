@@ -18,6 +18,7 @@ enum RoleUtilisateur {
   }
 
   bool get estAdmin => this == RoleUtilisateur.admin;
+  bool get estReceptionniste => this == RoleUtilisateur.receptionniste;
   bool get estStaff => this != RoleUtilisateur.membre;
 }
 
@@ -39,6 +40,7 @@ class Utilisateur {
   final DateTime? creeLe;
 
   bool get estAdmin => role == RoleUtilisateur.admin;
+  bool get estReceptionniste => role == RoleUtilisateur.receptionniste;
   bool get estStaff => role.estStaff;
 
   factory Utilisateur.fromJson(Map<String, dynamic> json) {

@@ -1,4 +1,4 @@
-// Routes des abonnements
+// Routes des abonnements (réservées à l'ADMIN)
 const express = require('express');
 const abonnementController = require('../controllers/abonnement.controller');
 const validate = require('../middlewares/validate.middleware');
@@ -11,29 +11,29 @@ const {
 const { idParam } = require('../validators/commun.validator');
 
 const router = express.Router();
-const staff = authorizeRoles('ADMIN', 'RECEPTIONNISTE');
+const admin = authorizeRoles('ADMIN');
 
 router.use(verifyToken);
 
-router.get('/', staff, validate(schemaRechercheAbonnements, 'query'), abonnementController.lister);
-router.post('/', staff, validate(schemaCreationAbonnement), abonnementController.creer);
-router.get('/:id', staff, validate(idParam, 'params'), abonnementController.obtenir);
+router.get('/', admin, validate(schemaRechercheAbonnements, 'query'), abonnementController.lister);
+router.post('/', admin, validate(schemaCreationAbonnement), abonnementController.creer);
+router.get('/:id', admin, validate(idParam, 'params'), abonnementController.obtenir);
 router.post(
   '/:id/renouveler',
-  staff,
+  admin,
   validate(idParam, 'params'),
   validate(schemaRenouvellement),
   abonnementController.renouveler,
 );
 router.patch(
   '/:id/annuler',
-  authorizeRoles('ADMIN'),
+  admin,
   validate(idParam, 'params'),
   abonnementController.annuler,
 );
 router.delete(
   '/:id',
-  authorizeRoles('ADMIN'),
+  admin,
   validate(idParam, 'params'),
   abonnementController.supprimer,
 );

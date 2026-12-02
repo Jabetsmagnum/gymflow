@@ -69,6 +69,7 @@ Content-Type: application/json
 }
 
 ### 4. Création du compte MEMBRE de test (ADMIN)
+# Compte de test destiné à l'API : l'application mobile ne propose plus ce rôle.
 # @name creationCompteMembre
 POST {{baseUrl}}/utilisateurs
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
@@ -109,7 +110,11 @@ Content-Type: application/json
 ### FORMULES D'ABONNEMENT
 ### =====================================================================
 
-### 8. Liste des formules (tout utilisateur authentifié)
+### 8. Liste des formules (ADMIN)
+GET {{baseUrl}}/plans
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
+
+### 8.1 Liste des formules vue par un RECEPTIONNISTE (doit renvoyer 403)
 GET {{baseUrl}}/plans
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 
@@ -149,14 +154,14 @@ Content-Type: application/json
 }
 
 ### =====================================================================
-### MEMBRES
+### MEMBRES (ADMIN)
 ### =====================================================================
 
 ### 12. Inscription d'un membre lié au compte MEMBRE de test
 # Le backend rattache automatiquement la fiche au compte de même email.
 # @name creationMembre
 POST {{baseUrl}}/membres
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
@@ -166,7 +171,18 @@ Content-Type: application/json
   "email": "{{emailMembre}}"
 }
 
-### 13. Accès refusé avant tout abonnement
+### 13. Tentative d'inscription par un RECEPTIONNISTE (doit renvoyer 403)
+POST {{baseUrl}}/membres
+Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Content-Type: application/json
+
+{
+  "nom": "Interdit",
+  "prenom": "Réception",
+  "telephone": "699000111"
+}
+
+### 14. Accès refusé avant tout abonnement (scan par la réception)
 POST {{baseUrl}}/acces/verifier
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 Content-Type: application/json
@@ -175,39 +191,43 @@ Content-Type: application/json
   "matricule": "{{creationMembre.response.body.$.donnees.membre.matricule}}"
 }
 
-### 14. Recherche dynamique
+### 15. Recherche dynamique (ADMIN)
 GET {{baseUrl}}/membres?search=test&statut=EXPIRE
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 15. Membres expirant dans les 7 jours
+### 16. Membres expirant dans les 7 jours (ADMIN)
 GET {{baseUrl}}/membres?statut=BIENTOT_EXPIRE&limite=50
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 16. Membres d'une formule
+### 17. Membres d'une formule (ADMIN)
 GET {{baseUrl}}/membres?plan_id={{creationPlan.response.body.$.donnees.id}}
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 17. Fiche détaillée du membre créé
+### 18. Fiche détaillée du membre créé (ADMIN)
 GET {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 18. Modification du membre créé
+### 19. Modification du membre créé (ADMIN)
 PUT {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
   "telephone": "677112233"
 }
 
+### 20. Liste des membres vue par un RECEPTIONNISTE (doit renvoyer 403)
+GET {{baseUrl}}/membres
+Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+
 ### =====================================================================
-### ABONNEMENTS
+### ABONNEMENTS (ADMIN)
 ### =====================================================================
 
-### 19. Souscription d'un abonnement
+### 21. Souscription d'un abonnement
 # @name creationAbonnement
 POST {{baseUrl}}/abonnements
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
@@ -217,9 +237,9 @@ Content-Type: application/json
   "montantPaye": 30.75
 }
 
-### 20. Renouvellement de l'abonnement
+### 22. Renouvellement de l'abonnement
 POST {{baseUrl}}/abonnements/{{creationAbonnement.response.body.$.donnees.id}}/renouveler
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
@@ -228,20 +248,31 @@ Content-Type: application/json
   "montantPaye": 30.75
 }
 
-### 21. Liste des abonnements du membre
+### 23. Liste des abonnements du membre
 GET {{baseUrl}}/abonnements?membre_id={{creationMembre.response.body.$.donnees.membre.id}}
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 22. Suspension d'un membre
-PATCH {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}/statut
+### 24. Souscription par un RECEPTIONNISTE (doit renvoyer 403)
+POST {{baseUrl}}/abonnements
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Content-Type: application/json
+
+{
+  "membreId": "{{creationMembre.response.body.$.donnees.membre.id}}",
+  "planId": "{{creationPlan.response.body.$.donnees.id}}",
+  "modePaiement": "ESPECES"
+}
+
+### 25. Suspension d'un membre (ADMIN)
+PATCH {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}/statut
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
   "statut": "SUSPENDU"
 }
 
-### 23. Accès refusé pour un membre suspendu
+### 26. Accès refusé pour un membre suspendu (scan par la réception)
 POST {{baseUrl}}/acces/verifier
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 Content-Type: application/json
@@ -250,16 +281,20 @@ Content-Type: application/json
   "matricule": "{{creationMembre.response.body.$.donnees.membre.matricule}}"
 }
 
-### 24. Réactivation (l'abonnement en cours le permet)
+### 27. Réactivation (l'abonnement en cours le permet)
 PATCH {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}/statut
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
   "statut": "ACTIF"
 }
 
-### 25. Suppression par un RECEPTIONNISTE (doit renvoyer 403)
+### 28. Annulation par un RECEPTIONNISTE (doit renvoyer 403)
+PATCH {{baseUrl}}/abonnements/{{creationAbonnement.response.body.$.donnees.id}}/annuler
+Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+
+### 29. Suppression par un RECEPTIONNISTE (doit renvoyer 403)
 DELETE {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 
@@ -267,7 +302,7 @@ Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 ### CONTRÔLE D'ACCÈS
 ### =====================================================================
 
-### 26. Vérification par matricule du membre créé
+### 30. Vérification par matricule du membre créé
 POST {{baseUrl}}/acces/verifier
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 Content-Type: application/json
@@ -276,7 +311,7 @@ Content-Type: application/json
   "matricule": "{{creationMembre.response.body.$.donnees.membre.matricule}}"
 }
 
-### 27. Vérification par QR code du membre créé
+### 31. Vérification par QR code du membre créé
 POST {{baseUrl}}/acces/verifier
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 Content-Type: application/json
@@ -285,7 +320,7 @@ Content-Type: application/json
   "qrCodeToken": "{{creationMembre.response.body.$.donnees.membre.qrCodeToken}}"
 }
 
-### 28. Badge inconnu (doit être refusé)
+### 32. Badge inconnu (doit être refusé)
 POST {{baseUrl}}/acces/verifier
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 Content-Type: application/json
@@ -294,35 +329,47 @@ Content-Type: application/json
   "qr_code_token": "00000000-0000-4000-8000-000000000000"
 }
 
-### 29. Historique des passages
+### 33. Historique des passages (ADMIN)
+GET {{baseUrl}}/acces/historique?limite=20
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
+
+### 34. Historique des refus (ADMIN)
+GET {{baseUrl}}/acces/historique?statut=REFUSE&limite=20
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
+
+### 35. Historique vu par un RECEPTIONNISTE (doit renvoyer 403)
 GET {{baseUrl}}/acces/historique?limite=20
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 
-### 30. Historique des refus
-GET {{baseUrl}}/acces/historique?statut=REFUSE&limite=20
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
-
 ### =====================================================================
-### ALERTES ET TABLEAU DE BORD
+### ALERTES ET TABLEAU DE BORD (ADMIN)
 ### =====================================================================
 
-### 31. Alertes d'expiration à 7 jours
+### 36. Alertes d'expiration à 7 jours
 GET {{baseUrl}}/alertes/expirations?jours=7
-Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 32. Résumé des alertes (badge de navigation)
+### 37. Résumé des alertes (badge de navigation)
+GET {{baseUrl}}/alertes/resume
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
+
+### 38. Alertes vues par un RECEPTIONNISTE (doit renvoyer 403)
 GET {{baseUrl}}/alertes/resume
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 
-### 33. Statistiques du tableau de bord
+### 39. Statistiques du tableau de bord
+GET {{baseUrl}}/dashboard/stats
+Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
+
+### 40. Statistiques vues par un RECEPTIONNISTE (doit renvoyer 403)
 GET {{baseUrl}}/dashboard/stats
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 
-### 34. Statistiques vues par un MEMBRE (doit renvoyer 403)
+### 41. Statistiques vues par un MEMBRE (doit renvoyer 403)
 GET {{baseUrl}}/dashboard/stats
 Authorization: Bearer {{loginMembre.response.body.$.donnees.token}}
 
-### 35. Rapport global (ADMIN uniquement)
+### 42. Rapport global (ADMIN uniquement)
 GET {{baseUrl}}/dashboard/rapport
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
@@ -330,11 +377,11 @@ Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 ### ESPACE MEMBRE
 ### =====================================================================
 
-### 36. Espace personnel du membre connecté
+### 43. Espace personnel du membre connecté
 GET {{baseUrl}}/membres/moi/espace
 Authorization: Bearer {{loginMembre.response.body.$.donnees.token}}
 
-### 37. Historique personnel des passages
+### 44. Historique personnel des passages
 GET {{baseUrl}}/membres/moi/acces?limite=10
 Authorization: Bearer {{loginMembre.response.body.$.donnees.token}}
 
@@ -342,11 +389,15 @@ Authorization: Bearer {{loginMembre.response.body.$.donnees.token}}
 ### UTILISATEURS (ADMIN)
 ### =====================================================================
 
-### 38. Liste des comptes
+### 45. Liste des comptes
 GET {{baseUrl}}/utilisateurs
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 39. Désactivation du compte réceptionniste créé
+### 46. Liste des comptes vue par un RECEPTIONNISTE (doit renvoyer 403)
+GET {{baseUrl}}/utilisateurs
+Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
+
+### 47. Désactivation du compte réceptionniste créé
 PUT {{baseUrl}}/utilisateurs/{{creationCompteReception.response.body.$.donnees.id}}
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 Content-Type: application/json
@@ -359,23 +410,23 @@ Content-Type: application/json
 ### NETTOYAGE (à exécuter en dernier)
 ### =====================================================================
 
-### 40. Annulation de l'abonnement créé (ADMIN)
+### 48. Annulation de l'abonnement créé (ADMIN)
 PATCH {{baseUrl}}/abonnements/{{creationAbonnement.response.body.$.donnees.id}}/annuler
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 41. Suppression de l'abonnement créé (ADMIN)
+### 49. Suppression de l'abonnement créé (ADMIN)
 DELETE {{baseUrl}}/abonnements/{{creationAbonnement.response.body.$.donnees.id}}
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 42. Suppression du membre créé (ADMIN)
+### 50. Suppression du membre créé (ADMIN)
 DELETE {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 43. Suppression de la formule créée (ADMIN)
+### 51. Suppression de la formule créée (ADMIN)
 DELETE {{baseUrl}}/plans/{{creationPlan.response.body.$.donnees.id}}
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 44. Désactivation du compte membre créé (ADMIN)
+### 52. Désactivation du compte membre créé (ADMIN)
 PUT {{baseUrl}}/utilisateurs/{{creationCompteMembre.response.body.$.donnees.id}}
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 Content-Type: application/json

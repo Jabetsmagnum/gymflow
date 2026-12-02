@@ -4,10 +4,10 @@ Application Android de gestion de salle de sport et d'abonnements, développée 
 
 ## Fonctionnalités
 
-### Personnel (ADMIN et RECEPTIONNISTE)
+### Administrateur (ADMIN)
 
 - Création du premier compte ADMIN au lancement, sans inscription publique
-- Tableau de bord avec indicateurs, graphiques et export PDF
+- Onglet Accueil avec indicateurs, graphiques et export PDF
 - Liste des membres avec recherche, filtres et pagination
 - Création, modification et suppression de membres, photo choisie dans la galerie
 - Carte de membre PDF (recto/verso) générée à la création ou depuis la fiche
@@ -16,7 +16,14 @@ Application Android de gestion de salle de sport et d'abonnements, développée 
 - Souscription et renouvellement d'abonnement avec reçu PDF
 - Scanner QR avec saisie manuelle du matricule en secours
 - Historique des accès et alertes d'expiration
-- Gestion des comptes utilisateurs (ADMIN)
+- Gestion des comptes du personnel
+
+### Réception (RECEPTIONNISTE)
+
+- Accueil dédié au contrôle de présence
+- Scan du QR code ou saisie manuelle du matricule
+- Résultat d'accès affiché immédiatement, passage journalisé
+- Profil et déconnexion uniquement, sans accès aux données de gestion
 
 ### Membre
 
@@ -24,6 +31,8 @@ Application Android de gestion de salle de sport et d'abonnements, développée 
 - Carte de membre numérique avec QR code, exportable en PDF
 - Historique personnel des passages
 - Profil et déconnexion
+
+Les anciens comptes membres restent pris en charge ; la création d'un compte `MEMBRE` n'est plus proposée dans l'application.
 
 ## Configuration de l'API
 
@@ -92,6 +101,7 @@ lib/
     ├── membre_espace/
     ├── membres/
     ├── plans/
+    ├── reception/
     ├── shell/
     ├── splash/
     └── utilisateurs/

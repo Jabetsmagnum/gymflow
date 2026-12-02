@@ -30,6 +30,7 @@ class AuthProvider extends ChangeNotifier {
   String? get erreur => _erreur;
   String? get messageSession => _messageSession;
   bool get estAdmin => _utilisateur?.estAdmin ?? false;
+  bool get estReceptionniste => _utilisateur?.estReceptionniste ?? false;
   bool get estStaff => _utilisateur?.estStaff ?? false;
 
   Future<void> initialiser() async {

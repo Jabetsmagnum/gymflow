@@ -12,7 +12,7 @@ import '../../auth/providers/auth_provider.dart';
 import '../providers/utilisateurs_provider.dart';
 import 'utilisateur_form_screen.dart';
 
-/// Gestion des comptes du personnel et des membres (ADMIN).
+/// Gestion des comptes du personnel (ADMIN).
 class UtilisateursScreen extends StatefulWidget {
   const UtilisateursScreen({super.key});
 
@@ -137,8 +137,6 @@ class _UtilisateursScreenState extends State<UtilisateursScreen> {
                   _filtre(provider, 'ADMIN', 'Administrateurs'),
                   const SizedBox(width: 8),
                   _filtre(provider, 'RECEPTIONNISTE', 'Réception'),
-                  const SizedBox(width: 8),
-                  _filtre(provider, 'MEMBRE', 'Membres'),
                 ],
               ),
             ),

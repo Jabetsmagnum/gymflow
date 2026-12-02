@@ -9,14 +9,15 @@ const {
 } = require('../validators/acces.validator');
 
 const router = express.Router();
-const staff = authorizeRoles('ADMIN', 'RECEPTIONNISTE');
+const scan = authorizeRoles('ADMIN', 'RECEPTIONNISTE');
 
 router.use(verifyToken);
 
-router.post('/verifier', staff, validate(schemaVerificationAcces), accesController.verifier);
+// Seule action autorisée à la réception : vérifier un badge et journaliser le passage.
+router.post('/verifier', scan, validate(schemaVerificationAcces), accesController.verifier);
 router.get(
   '/historique',
-  staff,
+  authorizeRoles('ADMIN'),
   validate(schemaHistoriqueAcces, 'query'),
   accesController.historique,
 );

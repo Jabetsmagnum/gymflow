@@ -7,6 +7,7 @@ import 'features/auth/providers/auth_provider.dart';
 import 'features/auth/screens/initialisation_screen.dart';
 import 'features/auth/screens/login_screen.dart';
 import 'features/membre_espace/screens/membre_shell.dart';
+import 'features/reception/screens/reception_shell.dart';
 import 'features/shell/screens/main_shell.dart';
 import 'features/splash/screens/splash_screen.dart';
 
@@ -35,8 +36,11 @@ class GogymApp extends StatelessWidget {
         EtatAuth.deconnecte => auth.configurationRequise
             ? const InitialisationScreen()
             : const LoginScreen(),
-        EtatAuth.connecte =>
-          auth.utilisateur?.estStaff == true ? const MainShell() : const MembreShell(),
+        EtatAuth.connecte => auth.estAdmin
+            ? const MainShell()
+            : auth.estReceptionniste
+                ? const ReceptionShell()
+                : const MembreShell(),
       },
     );
   }

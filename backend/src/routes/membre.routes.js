@@ -1,4 +1,4 @@
-// Routes de gestion des membres
+// Routes de gestion des membres (réservées à l'ADMIN)
 const express = require('express');
 const membreController = require('../controllers/membre.controller');
 const validate = require('../middlewares/validate.middleware');
@@ -12,7 +12,7 @@ const {
 } = require('../validators/membre.validator');
 
 const router = express.Router();
-const staff = authorizeRoles('ADMIN', 'RECEPTIONNISTE');
+const admin = authorizeRoles('ADMIN');
 
 router.use(verifyToken);
 
@@ -20,27 +20,27 @@ router.use(verifyToken);
 router.get('/moi/espace', authorizeRoles('MEMBRE'), membreController.espaceMoi);
 router.get('/moi/acces', authorizeRoles('MEMBRE'), membreController.mesAcces);
 
-router.get('/', staff, validate(schemaRechercheMembres, 'query'), membreController.lister);
-router.post('/', staff, validate(schemaCreationMembre), membreController.creer);
+router.get('/', admin, validate(schemaRechercheMembres, 'query'), membreController.lister);
+router.post('/', admin, validate(schemaCreationMembre), membreController.creer);
 
-router.get('/:id', staff, validate(schemaParametreMembre, 'params'), membreController.obtenir);
+router.get('/:id', admin, validate(schemaParametreMembre, 'params'), membreController.obtenir);
 router.put(
   '/:id',
-  staff,
+  admin,
   validate(schemaParametreMembre, 'params'),
   validate(schemaModificationMembre),
   membreController.modifier,
 );
 router.patch(
   '/:id/statut',
-  staff,
+  admin,
   validate(schemaParametreMembre, 'params'),
   validate(schemaChangementStatut),
   membreController.changerStatut,
 );
 router.delete(
   '/:id',
-  authorizeRoles('ADMIN'),
+  admin,
   validate(schemaParametreMembre, 'params'),
   membreController.supprimer,
 );

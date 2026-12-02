@@ -10,7 +10,7 @@ import '../../dashboard/screens/dashboard_screen.dart';
 import '../../membres/screens/membres_screen.dart';
 import 'plus_screen.dart';
 
-/// Coquille de navigation du personnel : tableau de bord, membres, scanner, alertes.
+/// Coquille de navigation de l'administrateur : accueil, membres, scanner, alertes.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -76,7 +76,7 @@ class _MainShellState extends State<MainShell> {
           const NavigationDestination(
             icon: Icon(Icons.space_dashboard_outlined),
             selectedIcon: Icon(Icons.space_dashboard_rounded),
-            label: 'Tableau de bord',
+            label: 'Accueil',
           ),
           const NavigationDestination(
             icon: Icon(Icons.groups_outlined),

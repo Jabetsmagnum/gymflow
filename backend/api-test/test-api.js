@@ -273,7 +273,7 @@ async function executerTests() {
 
   const creerFiche = async (nom, prenom, email, telephone) => {
     const reponse = await api('POST', '/membres', {
-      token: contexte.reception.token,
+      token: contexte.admin.token,
       corps: { nom, prenom, telephone, email },
       statutAttendu: 201,
     });
@@ -307,7 +307,7 @@ async function executerTests() {
   );
 
   await api('POST', '/abonnements', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     corps: {
       membreId: contexte.membreEspace?.id,
       planId: contexte.planEspace?.id,
@@ -317,7 +317,7 @@ async function executerTests() {
   });
 
   await api('POST', '/abonnements', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     corps: {
       membreId: contexte.membreExpire?.id,
       planId: contexte.planEspace?.id,
@@ -328,7 +328,7 @@ async function executerTests() {
   });
 
   await api('PATCH', `/membres/${contexte.membreSuspendu?.id}/statut`, {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     corps: { statut: 'SUSPENDU' },
     statutAttendu: 200,
   });
@@ -394,12 +394,21 @@ async function executerTests() {
   section('2. Formules d’abonnement (CRUD et droits)');
   // -------------------------------------------------------------------
   const plans = await api('GET', '/plans', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     statutAttendu: 200,
   });
   const listePlans = plans.donnees?.donnees || [];
   verifier(Array.isArray(listePlans) && listePlans.length >= 1, 'Les formules existantes sont listées');
   const planMensuel = contexte.planEspace;
+
+  const lecturePlansRefusee = await api('GET', '/plans', {
+    token: contexte.reception.token,
+    statutAttendu: 403,
+  });
+  verifier(
+    lecturePlansRefusee.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas consulter les formules',
+  );
 
   const creationPlanInterdite = await api('POST', '/plans', {
     token: contexte.reception.token,
@@ -469,7 +478,7 @@ async function executerTests() {
   const photoTest =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const creationMembre = await api('POST', '/membres', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     corps: {
       nom: 'Testeur',
       prenom: 'Amina',
@@ -482,7 +491,7 @@ async function executerTests() {
   contexte.nouveauMembre = creationMembre.donnees?.donnees?.membre || null;
   verifier(
     creationMembre.statut === 201 && Boolean(contexte.nouveauMembre?.id),
-    'RECEPTIONNISTE inscrit un nouveau membre (201)',
+    'ADMIN inscrit un nouveau membre (201)',
     JSON.stringify(creationMembre.donnees),
   );
   verifier(
@@ -490,8 +499,31 @@ async function executerTests() {
     'La photo de la galerie (data URI) est enregistrée et renvoyée',
   );
 
-  const photoInvalide = await api('PUT', `/membres/${contexte.nouveauMembre?.id}`, {
+  const listeMembresRefusee = await api('GET', '/membres', {
     token: contexte.reception.token,
+    statutAttendu: 403,
+  });
+  verifier(
+    listeMembresRefusee.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas lister les membres',
+  );
+
+  const creationMembreRefusee = await api('POST', '/membres', {
+    token: contexte.reception.token,
+    corps: {
+      nom: 'Interdit',
+      prenom: 'Réception',
+      telephone: `69${String(Date.now()).slice(-7)}9`,
+    },
+    statutAttendu: 403,
+  });
+  verifier(
+    creationMembreRefusee.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas inscrire un membre',
+  );
+
+  const photoInvalide = await api('PUT', `/membres/${contexte.nouveauMembre?.id}`, {
+    token: contexte.admin.token,
     corps: { photoUrl: 'ftp://exemple.test/photo.jpg' },
     statutAttendu: 422,
   });
@@ -515,7 +547,7 @@ async function executerTests() {
   const recherche = await api(
     'GET',
     `/membres?search=${encodeURIComponent('testeur')}&statut=EXPIRE`,
-    { token: contexte.reception.token, statutAttendu: 200 },
+    { token: contexte.admin.token, statutAttendu: 200 },
   );
   verifier(
     (recherche.donnees?.donnees || []).some((membre) => membre.id === contexte.nouveauMembre?.id),
@@ -523,17 +555,17 @@ async function executerTests() {
   );
 
   const modificationMembre = await api('PUT', `/membres/${contexte.nouveauMembre?.id}`, {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     corps: { telephone: '699887766', nom: 'Testeur Modifié' },
     statutAttendu: 200,
   });
   verifier(
     modificationMembre.donnees?.donnees?.membre?.nom === 'Testeur Modifié',
-    'RECEPTIONNISTE modifie une fiche membre',
+    'ADMIN modifie une fiche membre',
   );
 
   const dossierMembre = await api('GET', `/membres/${contexte.nouveauMembre?.id}`, {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     statutAttendu: 200,
   });
   verifier(
@@ -594,7 +626,7 @@ async function executerTests() {
   section('4. Abonnements, renouvellement et calcul des dates');
   // -------------------------------------------------------------------
   const creationAbonnement = await api('POST', '/abonnements', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     corps: {
       membreId: contexte.nouveauMembre?.id,
       planId: contexte.planTest?.id,
@@ -606,8 +638,31 @@ async function executerTests() {
   contexte.abonnementTest = creationAbonnement.donnees?.donnees || null;
   verifier(
     creationAbonnement.statut === 201 && Boolean(contexte.abonnementTest?.id),
-    'RECEPTIONNISTE souscrit un abonnement (201)',
+    'ADMIN souscrit un abonnement (201)',
     JSON.stringify(creationAbonnement.donnees),
+  );
+
+  const listeAbonnementsRefusee = await api('GET', '/abonnements', {
+    token: contexte.reception.token,
+    statutAttendu: 403,
+  });
+  verifier(
+    listeAbonnementsRefusee.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas consulter les abonnements',
+  );
+
+  const abonnementRefuse = await api('POST', '/abonnements', {
+    token: contexte.reception.token,
+    corps: {
+      membreId: contexte.nouveauMembre?.id,
+      planId: contexte.planTest?.id,
+      modePaiement: 'ESPECES',
+    },
+    statutAttendu: 403,
+  });
+  verifier(
+    abonnementRefuse.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas souscrire un abonnement',
   );
 
   const dateAttendue = ajouterJours(contexte.abonnementTest?.dateDebut, 30);
@@ -626,7 +681,7 @@ async function executerTests() {
   );
 
   const membreApresAbonnement = await api('GET', `/membres/${contexte.nouveauMembre?.id}`, {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     statutAttendu: 200,
   });
   verifier(
@@ -635,7 +690,7 @@ async function executerTests() {
   );
 
   const doubleSouscription = await api('POST', '/abonnements', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     corps: {
       membreId: contexte.nouveauMembre?.id,
       planId: contexte.planTest?.id,
@@ -652,7 +707,7 @@ async function executerTests() {
     'POST',
     `/abonnements/${contexte.abonnementTest?.id}/renouveler`,
     {
-      token: contexte.reception.token,
+      token: contexte.admin.token,
       corps: { planId: contexte.planTest?.id, modePaiement: 'ESPECES', montantPaye: 30.75 },
       statutAttendu: 201,
     },
@@ -766,7 +821,7 @@ async function executerTests() {
   verifier(accesSansIdentifiant.statut === 422, 'Une vérification sans identifiant renvoie 422');
 
   const historique = await api('GET', '/acces/historique?statut=REFUSE&limite=10', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     statutAttendu: 200,
   });
   verifier(
@@ -774,10 +829,19 @@ async function executerTests() {
     'L’historique des passages est filtrable par statut',
   );
 
+  const historiqueRefuse = await api('GET', '/acces/historique', {
+    token: contexte.reception.token,
+    statutAttendu: 403,
+  });
+  verifier(
+    historiqueRefuse.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas consulter l’historique des passages',
+  );
+
   const historiqueMembre = await api(
     'GET',
     `/acces/historique?membre_id=${contexte.nouveauMembre?.id}`,
-    { token: contexte.reception.token, statutAttendu: 200 },
+    { token: contexte.admin.token, statutAttendu: 200 },
   );
   verifier(
     (historiqueMembre.donnees?.donnees || []).length >= 2,
@@ -788,7 +852,7 @@ async function executerTests() {
   section('6. Alertes d’expiration');
   // -------------------------------------------------------------------
   const alertes = await api('GET', '/alertes/expirations?jours=7', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     statutAttendu: 200,
   });
   const donneesAlertes = alertes.donnees?.donnees;
@@ -813,12 +877,21 @@ async function executerTests() {
   );
 
   const resumeAlertes = await api('GET', '/alertes/resume', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     statutAttendu: 200,
   });
   verifier(
     typeof resumeAlertes.donnees?.donnees?.total === 'number',
     'Le résumé des alertes fournit un compteur',
+  );
+
+  const alertesRefusees = await api('GET', '/alertes/resume', {
+    token: contexte.reception.token,
+    statutAttendu: 403,
+  });
+  verifier(
+    alertesRefusees.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas consulter les alertes',
   );
 
   const alertesMembre = await api('GET', '/alertes/expirations', {
@@ -831,7 +904,7 @@ async function executerTests() {
   section('7. Tableau de bord et statistiques');
   // -------------------------------------------------------------------
   const stats = await api('GET', '/dashboard/stats', {
-    token: contexte.reception.token,
+    token: contexte.admin.token,
     statutAttendu: 200,
   });
   const donneesStats = stats.donnees?.donnees;
@@ -859,6 +932,15 @@ async function executerTests() {
     statutAttendu: 403,
   });
   verifier(rapportRefuse.statut === 403, 'Le rapport global est réservé à l’ADMIN');
+
+  const statsRefusees = await api('GET', '/dashboard/stats', {
+    token: contexte.reception.token,
+    statutAttendu: 403,
+  });
+  verifier(
+    statsRefusees.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas consulter les statistiques',
+  );
 
   const rapportAdmin = await api('GET', '/dashboard/rapport', {
     token: contexte.admin.token,

@@ -31,6 +31,16 @@ class _UtilisateurFormScreenState extends State<UtilisateurFormScreen> {
 
   bool get _modification => widget.utilisateur != null;
 
+  /// Les nouveaux comptes sont réservés au personnel. Le rôle MEMBRE n'est
+  /// proposé que pour modifier un ancien compte membre déjà existant.
+  List<RoleUtilisateur> get _rolesDisponibles {
+    final ancienMembre = widget.utilisateur?.role == RoleUtilisateur.membre;
+    if (_modification && ancienMembre) {
+      return RoleUtilisateur.values;
+    }
+    return const [RoleUtilisateur.admin, RoleUtilisateur.receptionniste];
+  }
+
   @override
   void initState() {
     super.initState();
@@ -137,7 +147,7 @@ class _UtilisateurFormScreenState extends State<UtilisateurFormScreen> {
               const SizedBox(height: 8),
               DropdownButtonFormField<RoleUtilisateur>(
                 initialValue: _role,
-                items: RoleUtilisateur.values
+                items: _rolesDisponibles
                     .map(
                       (role) => DropdownMenuItem(
                         value: role,
@@ -154,8 +164,7 @@ class _UtilisateurFormScreenState extends State<UtilisateurFormScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Un compte MEMBRE est automatiquement rattaché à la fiche membre '
-                'qui porte la même adresse email.',
+                'Les comptes créés servent uniquement à l’administration et à la réception.',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(height: 1.4),
               ),
               if (!_modification) ...[

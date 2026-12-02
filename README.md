@@ -27,7 +27,7 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 
 ## Fonctionnalités
 
-### Gestion du personnel (ADMIN / RECEPTIONNISTE)
+### Gestion (ADMIN)
 
 - Application réservée au personnel : le premier ADMIN est créé au lancement, sans inscription publique
 - Tableau de bord avec KPI : membres, revenus du mois, abonnements actifs, entrées du jour
@@ -37,7 +37,7 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 - Création et modification d'une fiche membre, photo choisie dans la galerie, suspension/réactivation
 - Fiche membre détaillée : abonnements, historique des passages, QR code, carte PDF, reçu PDF
 - Génération automatique de la carte PDF (recto/verso) à la création d'un membre
-- Formules d'abonnement : CRUD complet (création/modification/suppression réservées à l'ADMIN)
+- Formules d'abonnement : CRUD complet réservé à l'ADMIN
 - Souscription et renouvellement d'abonnement avec calcul automatique des dates
 - Contrôle d'accès par scan QR ou saisie manuelle du matricule, résultat plein écran
 - Historique des passages filtrable par statut et par membre
@@ -45,12 +45,21 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 - Gestion des comptes utilisateurs (ADMIN uniquement)
 - Montants exprimés en dollars américains (`USD`), avec centimes
 
+### Réception
+
+- Accueil dédié au contrôle de présence
+- Scan du QR code ou saisie manuelle du matricule
+- Résultat d'accès affiché immédiatement et passage journalisé automatiquement
+- Aucun accès aux membres, abonnements, formules, alertes, statistiques ni comptes utilisateurs
+
 ### Espace personnel (MEMBRE)
 
 - Tableau de bord personnel : statut, jours restants, jauge de progression
 - Carte de membre numérique avec QR code, exportable en PDF
 - Historique personnel des passages
 - Profil et déconnexion
+
+Les anciens comptes `MEMBRE` conservent cet espace personnel. La création de nouveaux comptes membres n'est plus proposée dans l'application.
 
 ### Règles métier principales
 
@@ -70,7 +79,7 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 gymflow/
 ├── backend/
 │   ├── api-test/
-│   │   ├── test-api.js          # Suite de tests automatisés (83 vérifications)
+│   │   ├── test-api.js          # Suite de tests automatisés (91 vérifications)
 │   │   └── requests.http        # Collection REST Client
 │   ├── database/
 │   │   ├── schema.sql           # Tables, index, contraintes, triggers
@@ -201,7 +210,7 @@ Le seed ne crée aucun compte. Au premier lancement, l'application appelle `GET 
 - l'utilisateur saisit son nom complet, son email et un mot de passe d'au moins 8 caractères ;
 - `POST /auth/initialisation` crée le compte `ADMIN` et ouvre immédiatement la session.
 
-Une fois qu'un administrateur existe, l'endpoint refuse toute nouvelle création (`409`). Les autres comptes du personnel et les comptes `MEMBRE` sont créés par l'administrateur via **Plus > Comptes utilisateurs** (`/api/v1/utilisateurs`). L'ancienne inscription publique `POST /auth/register` a été supprimée.
+Une fois qu'un administrateur existe, l'endpoint refuse toute nouvelle création (`409`). Les autres comptes du personnel (`ADMIN` ou `RECEPTIONNISTE`) sont créés par l'administrateur via **Plus > Comptes utilisateurs** (`/api/v1/utilisateurs`). L'application ne propose plus la création de comptes `MEMBRE` ; les anciens comptes membres restent pris en charge par l'API et conservent leur espace personnel. L'ancienne inscription publique `POST /auth/register` a été supprimée.
 
 ---
 
@@ -251,11 +260,11 @@ Erreur :
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| GET | `/membres` | Staff | Liste, recherche et filtres |
-| POST | `/membres` | Staff | Créer un membre |
-| GET | `/membres/:id` | Staff | Fiche détaillée |
-| PUT | `/membres/:id` | Staff | Modifier un membre |
-| PATCH | `/membres/:id/statut` | Staff | Changer le statut |
+| GET | `/membres` | ADMIN | Liste, recherche et filtres |
+| POST | `/membres` | ADMIN | Créer un membre |
+| GET | `/membres/:id` | ADMIN | Fiche détaillée |
+| PUT | `/membres/:id` | ADMIN | Modifier un membre |
+| PATCH | `/membres/:id/statut` | ADMIN | Changer le statut |
 | DELETE | `/membres/:id` | ADMIN | Supprimer un membre |
 | GET | `/membres/moi/espace` | MEMBRE | Espace personnel complet |
 | GET | `/membres/moi/acces` | MEMBRE | Historique personnel des passages |
@@ -267,8 +276,8 @@ Valeurs de `statut` : `ACTIF`, `EXPIRE`, `SUSPENDU`, `BIENTOT_EXPIRE`.
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| GET | `/plans` | Authentifié | Liste des formules |
-| GET | `/plans/:id` | Authentifié | Détail d'une formule |
+| GET | `/plans` | ADMIN, MEMBRE | Liste des formules |
+| GET | `/plans/:id` | ADMIN, MEMBRE | Détail d'une formule |
 | POST | `/plans` | ADMIN | Créer une formule |
 | PUT | `/plans/:id` | ADMIN | Modifier une formule |
 | DELETE | `/plans/:id` | ADMIN | Supprimer une formule non utilisée |
@@ -277,10 +286,10 @@ Valeurs de `statut` : `ACTIF`, `EXPIRE`, `SUSPENDU`, `BIENTOT_EXPIRE`.
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| GET | `/abonnements` | Staff | Liste et filtres |
-| POST | `/abonnements` | Staff | Souscrire un abonnement |
-| GET | `/abonnements/:id` | Staff | Détail |
-| POST | `/abonnements/:id/renouveler` | Staff | Renouveler |
+| GET | `/abonnements` | ADMIN | Liste et filtres |
+| POST | `/abonnements` | ADMIN | Souscrire un abonnement |
+| GET | `/abonnements/:id` | ADMIN | Détail |
+| POST | `/abonnements/:id/renouveler` | ADMIN | Renouveler |
 | PATCH | `/abonnements/:id/annuler` | ADMIN | Annuler |
 | DELETE | `/abonnements/:id` | ADMIN | Supprimer |
 
@@ -288,8 +297,8 @@ Valeurs de `statut` : `ACTIF`, `EXPIRE`, `SUSPENDU`, `BIENTOT_EXPIRE`.
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| POST | `/acces/verifier` | Staff | Vérifier un badge ou un matricule |
-| GET | `/acces/historique` | Staff | Historique des passages |
+| POST | `/acces/verifier` | ADMIN, RECEPTIONNISTE | Vérifier un badge ou un matricule |
+| GET | `/acces/historique` | ADMIN | Historique des passages |
 
 Corps accepté par `POST /acces/verifier` :
 
@@ -329,14 +338,14 @@ Motifs de refus : `Badge invalide`, `Compte suspendu`, `Abonnement expiré`, `Au
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| GET | `/alertes/expirations?jours=7` | Staff | Abonnements proches de l'expiration et expirés |
-| GET | `/alertes/resume` | Staff | Compteurs d'alertes |
+| GET | `/alertes/expirations?jours=7` | ADMIN | Abonnements proches de l'expiration et expirés |
+| GET | `/alertes/resume` | ADMIN | Compteurs d'alertes |
 
 ### Tableau de bord
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| GET | `/dashboard/stats` | Staff | KPI, graphiques et dernières entrées |
+| GET | `/dashboard/stats` | ADMIN | KPI, graphiques et dernières entrées |
 | GET | `/dashboard/rapport` | ADMIN | Données complètes du rapport PDF |
 
 ### Utilisateurs
@@ -374,7 +383,7 @@ $env:API_URL = "https://mon-api.onrender.com/api/v1"
 npm.cmd run test:api
 ```
 
-Résultat attendu : **83 vérifications réussies (100 %)**.
+Résultat attendu : **91 vérifications réussies (100 %)**.
 
 La collection `backend/api-test/requests.http` permet de tester manuellement les mêmes scénarios avec l'extension REST Client de VS Code.
 

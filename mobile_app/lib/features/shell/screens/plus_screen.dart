@@ -20,12 +20,15 @@ class PlusScreen extends StatelessWidget {
   const PlusScreen({super.key});
 
   Future<void> _deconnexion(BuildContext context) async {
+    final auth = context.read<AuthProvider>();
     final confirme = await showDialog<bool>(
       context: context,
       builder: (contexte) => AlertDialog(
         title: const Text('Se déconnecter ?'),
-        content: const Text(
-          'Vous devrez saisir vos identifiants pour accéder de nouveau à la gestion de la salle.',
+        content: Text(
+          auth.estAdmin
+              ? 'Vous devrez saisir vos identifiants pour accéder de nouveau à la gestion de la salle.'
+              : 'Vous devrez saisir vos identifiants pour accéder de nouveau au contrôle de présence.',
         ),
         actions: [
           TextButton(
@@ -123,40 +126,40 @@ class PlusScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
-              'GESTION DE LA SALLE',
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.3,
-                color: AppColors.texteDesactive,
+            if (auth.estAdmin) ...[
+              const Text(
+                'GESTION DE LA SALLE',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.3,
+                  color: AppColors.texteDesactive,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            AppCarte(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  _ElementMenu(
-                    icone: Icons.card_membership_outlined,
-                    titre: 'Formules d’abonnement',
-                    sousTitre: 'Créer, modifier et consulter les tarifs',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const PlansScreen()),
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  _ElementMenu(
-                    icone: Icons.history_rounded,
-                    titre: 'Historique des accès',
-                    sousTitre: 'Journal complet des passages et refus',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const HistoriqueAccesScreen(),
+              const SizedBox(height: 10),
+              AppCarte(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    _ElementMenu(
+                      icone: Icons.card_membership_outlined,
+                      titre: 'Formules d’abonnement',
+                      sousTitre: 'Créer, modifier et consulter les tarifs',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const PlansScreen()),
                       ),
                     ),
-                  ),
-                  if (auth.estAdmin) ...[
+                    const Divider(height: 1),
+                    _ElementMenu(
+                      icone: Icons.history_rounded,
+                      titre: 'Historique des accès',
+                      sousTitre: 'Journal complet des passages et refus',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const HistoriqueAccesScreen(),
+                        ),
+                      ),
+                    ),
                     const Divider(height: 1),
                     _ElementMenu(
                       icone: Icons.manage_accounts_outlined,
@@ -169,10 +172,10 @@ class PlusScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
+            ],
             const Text(
               'APPLICATION',
               style: TextStyle(
