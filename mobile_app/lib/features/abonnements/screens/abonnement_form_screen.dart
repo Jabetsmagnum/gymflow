@@ -266,7 +266,9 @@ class _AbonnementFormScreenState extends State<AbonnementFormScreen> {
                   children: [
                     BandeauErreur(
                       message: plansProvider.erreur ??
-                          'Aucune formule disponible. Créez une formule avant de souscrire.',
+                          (auth.estAdmin
+                              ? 'Aucune formule disponible. Créez une formule avant de souscrire.'
+                              : 'Aucune formule disponible. Demandez à un administrateur de créer une formule.'),
                       onReessayer: _preparer,
                     ),
                     if (auth.estAdmin) ...[

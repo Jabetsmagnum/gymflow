@@ -1,4 +1,5 @@
-// Routes de gestion des membres (réservées à l'ADMIN)
+// Routes de gestion des membres : lecture et inscription pour le personnel,
+// modification, suspension et suppression réservées à l'ADMIN.
 const express = require('express');
 const membreController = require('../controllers/membre.controller');
 const validate = require('../middlewares/validate.middleware');
@@ -13,6 +14,7 @@ const {
 
 const router = express.Router();
 const admin = authorizeRoles('ADMIN');
+const personnel = authorizeRoles('ADMIN', 'RECEPTIONNISTE');
 
 router.use(verifyToken);
 
@@ -20,10 +22,10 @@ router.use(verifyToken);
 router.get('/moi/espace', authorizeRoles('MEMBRE'), membreController.espaceMoi);
 router.get('/moi/acces', authorizeRoles('MEMBRE'), membreController.mesAcces);
 
-router.get('/', admin, validate(schemaRechercheMembres, 'query'), membreController.lister);
-router.post('/', admin, validate(schemaCreationMembre), membreController.creer);
+router.get('/', personnel, validate(schemaRechercheMembres, 'query'), membreController.lister);
+router.post('/', personnel, validate(schemaCreationMembre), membreController.creer);
 
-router.get('/:id', admin, validate(schemaParametreMembre, 'params'), membreController.obtenir);
+router.get('/:id', personnel, validate(schemaParametreMembre, 'params'), membreController.obtenir);
 router.put(
   '/:id',
   admin,

@@ -401,13 +401,14 @@ async function executerTests() {
   verifier(Array.isArray(listePlans) && listePlans.length >= 1, 'Les formules existantes sont listées');
   const planMensuel = contexte.planEspace;
 
-  const lecturePlansRefusee = await api('GET', '/plans', {
+  const lecturePlansReception = await api('GET', '/plans', {
     token: contexte.reception.token,
-    statutAttendu: 403,
+    statutAttendu: 200,
   });
   verifier(
-    lecturePlansRefusee.statut === 403,
-    'Un RECEPTIONNISTE ne peut pas consulter les formules',
+    lecturePlansReception.statut === 200 &&
+      Array.isArray(lecturePlansReception.donnees?.donnees),
+    'Un RECEPTIONNISTE peut consulter les formules (lecture seule)',
   );
 
   const creationPlanInterdite = await api('POST', '/plans', {
@@ -478,7 +479,7 @@ async function executerTests() {
   const photoTest =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const creationMembre = await api('POST', '/membres', {
-    token: contexte.admin.token,
+    token: contexte.reception.token,
     corps: {
       nom: 'Testeur',
       prenom: 'Amina',
@@ -491,7 +492,7 @@ async function executerTests() {
   contexte.nouveauMembre = creationMembre.donnees?.donnees?.membre || null;
   verifier(
     creationMembre.statut === 201 && Boolean(contexte.nouveauMembre?.id),
-    'ADMIN inscrit un nouveau membre (201)',
+    'Un RECEPTIONNISTE inscrit un nouveau membre (201)',
     JSON.stringify(creationMembre.donnees),
   );
   verifier(
@@ -499,27 +500,44 @@ async function executerTests() {
     'La photo de la galerie (data URI) est enregistrée et renvoyée',
   );
 
-  const listeMembresRefusee = await api('GET', '/membres', {
+  const listeMembresReception = await api('GET', '/membres', {
     token: contexte.reception.token,
-    statutAttendu: 403,
+    statutAttendu: 200,
   });
   verifier(
-    listeMembresRefusee.statut === 403,
-    'Un RECEPTIONNISTE ne peut pas lister les membres',
+    listeMembresReception.statut === 200 &&
+      (listeMembresReception.donnees?.donnees || []).some(
+        (membre) => membre.id === contexte.nouveauMembre?.id,
+      ),
+    'Un RECEPTIONNISTE consulte l’annuaire des membres',
   );
 
-  const creationMembreRefusee = await api('POST', '/membres', {
-    token: contexte.reception.token,
-    corps: {
-      nom: 'Interdit',
-      prenom: 'Réception',
-      telephone: `69${String(Date.now()).slice(-7)}9`,
+  const detailMembreReception = await api(
+    'GET',
+    `/membres/${contexte.nouveauMembre?.id}`,
+    {
+      token: contexte.reception.token,
+      statutAttendu: 200,
     },
-    statutAttendu: 403,
-  });
+  );
   verifier(
-    creationMembreRefusee.statut === 403,
-    'Un RECEPTIONNISTE ne peut pas inscrire un membre',
+    detailMembreReception.donnees?.donnees?.membre?.id ===
+      contexte.nouveauMembre?.id,
+    'Un RECEPTIONNISTE consulte la fiche d’un membre',
+  );
+
+  const modificationMembreInterdite = await api(
+    'PUT',
+    `/membres/${contexte.nouveauMembre?.id}`,
+    {
+      token: contexte.reception.token,
+      corps: { telephone: '699000111' },
+      statutAttendu: 403,
+    },
+  );
+  verifier(
+    modificationMembreInterdite.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas modifier une fiche membre',
   );
 
   const photoInvalide = await api('PUT', `/membres/${contexte.nouveauMembre?.id}`, {
@@ -626,7 +644,7 @@ async function executerTests() {
   section('4. Abonnements, renouvellement et calcul des dates');
   // -------------------------------------------------------------------
   const creationAbonnement = await api('POST', '/abonnements', {
-    token: contexte.admin.token,
+    token: contexte.reception.token,
     corps: {
       membreId: contexte.nouveauMembre?.id,
       planId: contexte.planTest?.id,
@@ -638,7 +656,7 @@ async function executerTests() {
   contexte.abonnementTest = creationAbonnement.donnees?.donnees || null;
   verifier(
     creationAbonnement.statut === 201 && Boolean(contexte.abonnementTest?.id),
-    'ADMIN souscrit un abonnement (201)',
+    'Un RECEPTIONNISTE souscrit un abonnement (201)',
     JSON.stringify(creationAbonnement.donnees),
   );
 
@@ -651,18 +669,14 @@ async function executerTests() {
     'Un RECEPTIONNISTE ne peut pas consulter les abonnements',
   );
 
-  const abonnementRefuse = await api('POST', '/abonnements', {
-    token: contexte.reception.token,
-    corps: {
-      membreId: contexte.nouveauMembre?.id,
-      planId: contexte.planTest?.id,
-      modePaiement: 'ESPECES',
-    },
-    statutAttendu: 403,
-  });
+  const suppressionAbonnementInterdite = await api(
+    'DELETE',
+    `/abonnements/${contexte.abonnementTest?.id}`,
+    { token: contexte.reception.token, statutAttendu: 403 },
+  );
   verifier(
-    abonnementRefuse.statut === 403,
-    'Un RECEPTIONNISTE ne peut pas souscrire un abonnement',
+    suppressionAbonnementInterdite.statut === 403,
+    'Un RECEPTIONNISTE ne peut pas supprimer un abonnement',
   );
 
   const dateAttendue = ajouterJours(contexte.abonnementTest?.dateDebut, 30);
@@ -707,7 +721,7 @@ async function executerTests() {
     'POST',
     `/abonnements/${contexte.abonnementTest?.id}/renouveler`,
     {
-      token: contexte.admin.token,
+      token: contexte.reception.token,
       corps: { planId: contexte.planTest?.id, modePaiement: 'ESPECES', montantPaye: 30.75 },
       statutAttendu: 201,
     },
@@ -716,7 +730,7 @@ async function executerTests() {
   verifier(
     renouvellement.statut === 201 &&
       abonnementRenouvele?.dateDebut === ajouterJours(contexte.abonnementTest?.dateFin, 1),
-    'Le renouvellement démarre le lendemain de la date de fin',
+    'Un RECEPTIONNISTE renouvelle un abonnement le lendemain de la date de fin',
     JSON.stringify(renouvellement.donnees),
   );
 

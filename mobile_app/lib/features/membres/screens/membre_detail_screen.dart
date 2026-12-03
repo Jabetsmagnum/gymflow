@@ -242,11 +242,12 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                 }
               },
               itemBuilder: (contexte) => [
-                _elementMenu(
-                  valeur: 'modifier',
-                  icone: Icons.edit_outlined,
-                  libelle: 'Modifier la fiche',
-                ),
+                if (auth.estAdmin)
+                  _elementMenu(
+                    valeur: 'modifier',
+                    icone: Icons.edit_outlined,
+                    libelle: 'Modifier la fiche',
+                  ),
                 _elementMenu(
                   valeur: 'qr',
                   icone: Icons.qr_code_2_rounded,
@@ -257,15 +258,16 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
                   icone: Icons.picture_as_pdf_outlined,
                   libelle: 'Exporter la carte PDF',
                 ),
-                _elementMenu(
-                  valeur: 'statut',
-                  icone: membre.statut == StatutMembre.suspendu
-                      ? Icons.play_circle_outline_rounded
-                      : Icons.pause_circle_outline_rounded,
-                  libelle: membre.statut == StatutMembre.suspendu
-                      ? 'Réactiver le membre'
-                      : 'Suspendre le membre',
-                ),
+                if (auth.estAdmin)
+                  _elementMenu(
+                    valeur: 'statut',
+                    icone: membre.statut == StatutMembre.suspendu
+                        ? Icons.play_circle_outline_rounded
+                        : Icons.pause_circle_outline_rounded,
+                    libelle: membre.statut == StatutMembre.suspendu
+                        ? 'Réactiver le membre'
+                        : 'Suspendre le membre',
+                  ),
                 if (auth.estAdmin)
                   _elementMenu(
                     valeur: 'supprimer',
@@ -286,6 +288,8 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
     MembresProvider provider,
     Membre? membre,
   ) {
+    final auth = context.watch<AuthProvider>();
+
     if (provider.chargementDetail && membre == null) {
       return const Chargement(message: 'Chargement de la fiche…');
     }
@@ -340,35 +344,37 @@ class _MembreDetailScreenState extends State<MembreDetailScreen> {
             abonnementRenouvelable,
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: BoutonChargement(
-                  libelle: 'Modifier',
-                  icone: Icons.edit_outlined,
-                  secondaire: true,
-                  compact: true,
-                  onPressed: _actionEnCours ? null : () => _modifier(membre),
+          if (auth.estAdmin) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: BoutonChargement(
+                    libelle: 'Modifier',
+                    icone: Icons.edit_outlined,
+                    secondaire: true,
+                    compact: true,
+                    onPressed: _actionEnCours ? null : () => _modifier(membre),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: BoutonChargement(
-                  libelle: membre.statut == StatutMembre.suspendu
-                      ? 'Réactiver'
-                      : 'Suspendre',
-                  icone: membre.statut == StatutMembre.suspendu
-                      ? Icons.play_circle_outline_rounded
-                      : Icons.pause_circle_outline_rounded,
-                  secondaire: true,
-                  compact: true,
-                  chargement: _actionEnCours,
-                  onPressed: () => _changerStatut(membre),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: BoutonChargement(
+                    libelle: membre.statut == StatutMembre.suspendu
+                        ? 'Réactiver'
+                        : 'Suspendre',
+                    icone: membre.statut == StatutMembre.suspendu
+                        ? Icons.play_circle_outline_rounded
+                        : Icons.pause_circle_outline_rounded,
+                    secondaire: true,
+                    compact: true,
+                    chargement: _actionEnCours,
+                    onPressed: () => _changerStatut(membre),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
+              ],
+            ),
+            const SizedBox(height: 24),
+          ],
           EnteteSection(
             titre: 'Historique des abonnements',
             sousTitre: pluriel(abonnements.length, 'souscription'),

@@ -114,7 +114,7 @@ Content-Type: application/json
 GET {{baseUrl}}/plans
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 8.1 Liste des formules vue par un RECEPTIONNISTE (doit renvoyer 403)
+### 8.1 Liste des formules vue par un RECEPTIONNISTE (doit renvoyer 200)
 GET {{baseUrl}}/plans
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 
@@ -154,14 +154,14 @@ Content-Type: application/json
 }
 
 ### =====================================================================
-### MEMBRES (ADMIN)
+### MEMBRES (ADMIN et RÉCEPTION)
 ### =====================================================================
 
-### 12. Inscription d'un membre lié au compte MEMBRE de test
+### 12. Inscription d'un membre par la réception
 # Le backend rattache automatiquement la fiche au compte de même email.
 # @name creationMembre
 POST {{baseUrl}}/membres
-Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
+Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
@@ -171,16 +171,9 @@ Content-Type: application/json
   "email": "{{emailMembre}}"
 }
 
-### 13. Tentative d'inscription par un RECEPTIONNISTE (doit renvoyer 403)
-POST {{baseUrl}}/membres
+### 13. Fiche détaillée vue par la réception (doit renvoyer 200)
+GET {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
-Content-Type: application/json
-
-{
-  "nom": "Interdit",
-  "prenom": "Réception",
-  "telephone": "699000111"
-}
 
 ### 14. Accès refusé avant tout abonnement (scan par la réception)
 POST {{baseUrl}}/acces/verifier
@@ -216,18 +209,18 @@ Content-Type: application/json
   "telephone": "677112233"
 }
 
-### 20. Liste des membres vue par un RECEPTIONNISTE (doit renvoyer 403)
+### 20. Liste des membres vue par un RECEPTIONNISTE (doit renvoyer 200)
 GET {{baseUrl}}/membres
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 
 ### =====================================================================
-### ABONNEMENTS (ADMIN)
+### ABONNEMENTS (ADMIN et RÉCEPTION)
 ### =====================================================================
 
-### 21. Souscription d'un abonnement
+### 21. Souscription d'un abonnement par la réception
 # @name creationAbonnement
 POST {{baseUrl}}/abonnements
-Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
+Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
@@ -237,9 +230,9 @@ Content-Type: application/json
   "montantPaye": 30.75
 }
 
-### 22. Renouvellement de l'abonnement
+### 22. Renouvellement de l'abonnement par la réception
 POST {{baseUrl}}/abonnements/{{creationAbonnement.response.body.$.donnees.id}}/renouveler
-Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
+Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
 Content-Type: application/json
 
 {
@@ -252,16 +245,9 @@ Content-Type: application/json
 GET {{baseUrl}}/abonnements?membre_id={{creationMembre.response.body.$.donnees.membre.id}}
 Authorization: Bearer {{loginAdmin.response.body.$.donnees.token}}
 
-### 24. Souscription par un RECEPTIONNISTE (doit renvoyer 403)
-POST {{baseUrl}}/abonnements
+### 24. Tentative de suppression par un RECEPTIONNISTE (doit renvoyer 403)
+DELETE {{baseUrl}}/abonnements/{{creationAbonnement.response.body.$.donnees.id}}
 Authorization: Bearer {{loginReception.response.body.$.donnees.token}}
-Content-Type: application/json
-
-{
-  "membreId": "{{creationMembre.response.body.$.donnees.membre.id}}",
-  "planId": "{{creationPlan.response.body.$.donnees.id}}",
-  "modePaiement": "ESPECES"
-}
 
 ### 25. Suspension d'un membre (ADMIN)
 PATCH {{baseUrl}}/membres/{{creationMembre.response.body.$.donnees.membre.id}}/statut

@@ -115,6 +115,45 @@ class ReceptionAccueilScreen extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
+                      color: AppColors.succes.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.person_add_alt_1_rounded,
+                      size: 20,
+                      color: AppColors.succes,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Inscription et abonnement',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Ouvrez l\'onglet Membres pour créer la fiche d\'un client, puis souscrire ou renouveler son abonnement.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(height: 1.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppCarte(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
                       color: AppColors.info.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),

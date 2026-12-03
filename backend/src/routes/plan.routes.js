@@ -1,4 +1,4 @@
-// Routes des formules d'abonnement (lecture ADMIN/MEMBRE, mutations ADMIN)
+// Routes des formules d'abonnement (lecture du personnel et des membres, mutations ADMIN)
 const express = require('express');
 const planController = require('../controllers/plan.controller');
 const validate = require('../middlewares/validate.middleware');
@@ -7,7 +7,7 @@ const { schemaCreationPlan, schemaModificationPlan } = require('../validators/pl
 const { idParam } = require('../validators/commun.validator');
 
 const router = express.Router();
-const lecture = authorizeRoles('ADMIN', 'MEMBRE');
+const lecture = authorizeRoles('ADMIN', 'RECEPTIONNISTE', 'MEMBRE');
 router.use(verifyToken);
 
 router.get('/', lecture, planController.lister);

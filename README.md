@@ -50,7 +50,10 @@ Application complète de gestion de salle de sport et d'abonnements, réalisée 
 - Accueil dédié au contrôle de présence
 - Scan du QR code ou saisie manuelle du matricule
 - Résultat d'accès affiché immédiatement et passage journalisé automatiquement
-- Aucun accès aux membres, abonnements, formules, alertes, statistiques ni comptes utilisateurs
+- Inscription d'un client : création de la fiche membre avec photo et carte PDF
+- Souscription et renouvellement d'un abonnement à partir des formules existantes
+- Consultation de l'annuaire et de la fiche d'un membre
+- Aucune création ni modification de formule, aucune modification, suspension ou suppression de membre, aucun accès aux alertes, statistiques, historique global des passages ni comptes utilisateurs
 
 ### Espace personnel (MEMBRE)
 
@@ -79,7 +82,7 @@ Les anciens comptes `MEMBRE` conservent cet espace personnel. La création de no
 gymflow/
 ├── backend/
 │   ├── api-test/
-│   │   ├── test-api.js          # Suite de tests automatisés (91 vérifications)
+│   │   ├── test-api.js          # Suite de tests automatisés (92 vérifications)
 │   │   └── requests.http        # Collection REST Client
 │   ├── database/
 │   │   ├── schema.sql           # Tables, index, contraintes, triggers
@@ -105,6 +108,8 @@ gymflow/
 │   ├── test/widget_test.dart
 │   └── pubspec.yaml
 ├── render.yaml                  # Blueprint de déploiement Render
+├── explication.md               # Fonctionnement, sécurité et déploiement
+├── division_de_travail.md       # Répartition du travail en cinq parties
 └── README.md
 ```
 
@@ -260,9 +265,9 @@ Erreur :
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| GET | `/membres` | ADMIN | Liste, recherche et filtres |
-| POST | `/membres` | ADMIN | Créer un membre |
-| GET | `/membres/:id` | ADMIN | Fiche détaillée |
+| GET | `/membres` | ADMIN, RECEPTIONNISTE | Liste, recherche et filtres |
+| POST | `/membres` | ADMIN, RECEPTIONNISTE | Créer un membre |
+| GET | `/membres/:id` | ADMIN, RECEPTIONNISTE | Fiche détaillée |
 | PUT | `/membres/:id` | ADMIN | Modifier un membre |
 | PATCH | `/membres/:id/statut` | ADMIN | Changer le statut |
 | DELETE | `/membres/:id` | ADMIN | Supprimer un membre |
@@ -276,8 +281,8 @@ Valeurs de `statut` : `ACTIF`, `EXPIRE`, `SUSPENDU`, `BIENTOT_EXPIRE`.
 
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
-| GET | `/plans` | ADMIN, MEMBRE | Liste des formules |
-| GET | `/plans/:id` | ADMIN, MEMBRE | Détail d'une formule |
+| GET | `/plans` | ADMIN, RECEPTIONNISTE, MEMBRE | Liste des formules |
+| GET | `/plans/:id` | ADMIN, RECEPTIONNISTE, MEMBRE | Détail d'une formule |
 | POST | `/plans` | ADMIN | Créer une formule |
 | PUT | `/plans/:id` | ADMIN | Modifier une formule |
 | DELETE | `/plans/:id` | ADMIN | Supprimer une formule non utilisée |
@@ -287,9 +292,9 @@ Valeurs de `statut` : `ACTIF`, `EXPIRE`, `SUSPENDU`, `BIENTOT_EXPIRE`.
 | Méthode | Route | Accès | Description |
 |---|---|---|---|
 | GET | `/abonnements` | ADMIN | Liste et filtres |
-| POST | `/abonnements` | ADMIN | Souscrire un abonnement |
+| POST | `/abonnements` | ADMIN, RECEPTIONNISTE | Souscrire un abonnement |
 | GET | `/abonnements/:id` | ADMIN | Détail |
-| POST | `/abonnements/:id/renouveler` | ADMIN | Renouveler |
+| POST | `/abonnements/:id/renouveler` | ADMIN, RECEPTIONNISTE | Renouveler |
 | PATCH | `/abonnements/:id/annuler` | ADMIN | Annuler |
 | DELETE | `/abonnements/:id` | ADMIN | Supprimer |
 
@@ -383,7 +388,7 @@ $env:API_URL = "https://mon-api.onrender.com/api/v1"
 npm.cmd run test:api
 ```
 
-Résultat attendu : **91 vérifications réussies (100 %)**.
+Résultat attendu : **92 vérifications réussies (100 %)**.
 
 La collection `backend/api-test/requests.http` permet de tester manuellement les mêmes scénarios avec l'extension REST Client de VS Code.
 

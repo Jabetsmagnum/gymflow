@@ -28,7 +28,7 @@ class PlusScreen extends StatelessWidget {
         content: Text(
           auth.estAdmin
               ? 'Vous devrez saisir vos identifiants pour accéder de nouveau à la gestion de la salle.'
-              : 'Vous devrez saisir vos identifiants pour accéder de nouveau au contrôle de présence.',
+              : 'Vous devrez saisir vos identifiants pour accéder de nouveau à l’accueil de la réception.',
         ),
         actions: [
           TextButton(

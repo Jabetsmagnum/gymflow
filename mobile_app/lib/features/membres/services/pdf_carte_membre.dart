@@ -56,43 +56,6 @@ Future<void> partagerCarteMembrePdf({required Membre membre}) async {
             _recto(membre, photo, valide, validite),
             pw.SizedBox(height: 22),
             _verso(membre, photo, valide, validite),
-            pw.SizedBox(height: 22),
-            pw.Container(
-              padding: const pw.EdgeInsets.all(14),
-              decoration: pw.BoxDecoration(
-                color: PdfColor.fromInt(0xF8FAFC),
-                borderRadius: pw.BorderRadius.circular(10),
-                border: pw.Border.all(color: _bordure),
-              ),
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  pw.Text(
-                    textePdf('CONSEILS D\'IMPRESSION'),
-                    style: pw.TextStyle(
-                      fontSize: 8,
-                      fontWeight: pw.FontWeight.bold,
-                      color: _grisFonce,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                  pw.SizedBox(height: 6),
-                  pw.Text(
-                    textePdf(
-                      'Imprimez cette page au format A4, sans mise à l\'échelle '
-                      '(100 %), puis découpez les deux cartes en suivant le format '
-                      'carte bancaire (85,6 x 54 mm). Le recto porte le QR code utilisé '
-                      'au scanner de l\'accueil ; le verso rappelle les consignes d\'usage.',
-                    ),
-                    style: pw.TextStyle(
-                      fontSize: 8.5,
-                      color: _grisFonce,
-                      lineSpacing: 2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         );
       },

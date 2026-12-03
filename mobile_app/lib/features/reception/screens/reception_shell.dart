@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../membres/screens/membres_screen.dart';
 import '../../shell/screens/plus_screen.dart';
 import 'reception_accueil_screen.dart';
 
-/// Coquille de la réception : accueil et compte, sans gestion de la salle.
+/// Coquille de la réception : accueil, inscription des clients et compte.
+///
+/// La réception peut créer un membre et enregistrer son abonnement, mais
+/// n'accède ni aux formules, ni aux alertes, ni aux statistiques.
 class ReceptionShell extends StatefulWidget {
   const ReceptionShell({super.key});
 
@@ -21,6 +25,7 @@ class _ReceptionShellState extends State<ReceptionShell> {
         index: _index,
         children: const [
           ReceptionAccueilScreen(),
+          MembresScreen(),
           PlusScreen(),
         ],
       ),
@@ -32,6 +37,11 @@ class _ReceptionShellState extends State<ReceptionShell> {
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Accueil',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups_rounded),
+            label: 'Membres',
           ),
           NavigationDestination(
             icon: Icon(Icons.more_horiz_rounded),
